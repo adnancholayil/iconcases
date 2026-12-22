@@ -453,79 +453,175 @@ export default function ProductCommunitySection({
         </section>
       )}
 
-      {/* ===== SECTION 2: CUSTOMER REVIEWS (COMPACT REAL EXPERIENCES LAYOUT) ===== */}
+      {/* ===== SECTION 2: CUSTOMER REVIEWS (CLASSIC FOREST CARD ON DESKTOP, COMPACT ON MOBILE) ===== */}
       <section
         id="reviews"
-        className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-9 py-10 md:py-16 border-t border-[#e8ece6]"
+        className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-9 py-10 md:py-16 lg:py-20 border-t border-[#e8ece6]"
       >
-        <div className="space-y-5">
-          {/* Header + Rating Summary */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <h2 className="font-serif text-[32px] sm:text-[42px] leading-[1.02] text-[#111311]">
-                What owners say
-              </h2>
-              <div className="mt-2.5 flex items-center gap-2.5">
-                <Stars rating={average || 5} size="md" />
-                <span className="text-[17px] font-bold text-[#111311] tabular-nums">
-                  {Number(average || 0).toFixed(1)}
-                </span>
-                <span className="text-[13px] text-[#6b726a]">
-                  ({total} {total === 1 ? 'review' : 'reviews'})
-                </span>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+          {/* Desktop Left Rating Summary Card (Classic Icon Forest Style) */}
+          <div className="hidden lg:block lg:col-span-4 rounded-[22px] bg-forest text-white p-8 lg:sticky lg:top-[104px]">
+            <p className="text-[10.5px] uppercase tracking-[0.2em] text-limepill font-medium">
+              Verified Reviews
+            </p>
+            <div className="mt-4 flex items-end gap-3">
+              <span className="font-serif text-[64px] leading-none tracking-[-0.02em]">
+                {Number(average || 0).toFixed(1)}
+              </span>
+              <div className="pb-2">
+                <div className="flex items-center gap-0.5 mb-1">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star
+                      key={n}
+                      className={`w-3.5 h-3.5 ${
+                        n <= Math.round(average || 5)
+                          ? 'fill-limepill stroke-limepill'
+                          : 'stroke-white/30'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <p className="text-xs text-white/70">
+                  Based on {total} {total === 1 ? 'review' : 'reviews'}
+                </p>
               </div>
             </div>
 
-            {/* Action Row: Write a review + Filter icon button */}
-            <div className="flex items-center justify-between sm:justify-end gap-2.5">
-              <button
-                type="button"
-                onClick={() => setShowForm(true)}
-                className="flex-1 sm:flex-none h-11 px-7 rounded-full border border-[#123123] bg-white hover:bg-forest hover:text-white text-[#123123] text-[13px] font-semibold transition-colors"
-              >
-                Write a review
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowFilters((v) => !v)}
-                aria-label="Filter reviews"
-                aria-expanded={showFilters}
-                className={`w-11 h-11 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
-                  showFilters || starFilter !== 0
-                    ? 'border-forest bg-forest text-limepill'
-                    : 'border-[#cfd6cd] bg-white hover:border-forest text-[#123123]'
-                }`}
-              >
-                <SlidersHorizontal className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Expandable Filter Chips */}
-          {showFilters && (
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 animate-fade-up">
-              {[
-                { val: 0, label: 'All' },
-                { val: 'media', label: `Photos & Video (${allReviewMedia.length})` },
-                { val: 5, label: '5 Stars' },
-                { val: 4, label: '4 Stars' },
-                { val: 3, label: '3 Stars' },
-              ].map((opt) => (
+            {/* Breakdown Bars */}
+            <div className="mt-6 space-y-2.5">
+              {(breakdown.length > 0
+                ? breakdown
+                : [5, 4, 3, 2, 1].map((star) => ({ star, count: 0, percent: 0 }))
+              ).map((row) => (
                 <button
-                  key={String(opt.val)}
+                  key={row.star}
                   type="button"
-                  onClick={() => setStarFilter(opt.val)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
-                    starFilter === opt.val
-                      ? 'bg-forest text-white'
-                      : 'bg-surface-card text-[#4d534c] hover:bg-sage-wash'
-                  }`}
+                  onClick={() =>
+                    setStarFilter(starFilter === row.star ? 0 : row.star)
+                  }
+                  className="w-full flex items-center gap-3 text-xs group"
                 >
-                  {opt.label}
+                  <span className="w-6 text-left text-white/80 group-hover:text-limepill font-medium tabular-nums">
+                    {row.star}★
+                  </span>
+                  <span className="flex-1 h-1.5 rounded-full bg-white/15 overflow-hidden">
+                    <span
+                      className="block h-full bg-limepill rounded-full transition-all duration-500"
+                      style={{ width: `${row.percent}%` }}
+                    />
+                  </span>
+                  <span className="w-8 text-right text-white/60 tabular-nums">
+                    {row.count}
+                  </span>
                 </button>
               ))}
             </div>
-          )}
+
+            <button
+              type="button"
+              onClick={() => setShowForm(true)}
+              className="mt-7 w-full h-11 rounded-full bg-limepill hover:bg-limepill-hover text-[#111311] text-[13px] font-semibold transition-colors"
+            >
+              Write a review
+            </button>
+          </div>
+
+          {/* Right Column (Desktop) / Full Column (Mobile) */}
+          <div className="lg:col-span-8 space-y-5 lg:space-y-6">
+            {/* Header Row */}
+            <div className="flex flex-col sm:flex-row sm:items-end lg:items-center justify-between gap-4">
+              <div>
+                <h2 className="font-serif text-[32px] sm:text-[42px] leading-[1.02] text-[#111311]">
+                  What owners say
+                </h2>
+                {/* Mobile-only compact rating row */}
+                <div className="mt-2.5 flex items-center gap-2.5 lg:hidden">
+                  <Stars rating={average || 5} size="md" />
+                  <span className="text-[17px] font-bold text-[#111311] tabular-nums">
+                    {Number(average || 0).toFixed(1)}
+                  </span>
+                  <span className="text-[13px] text-[#6b726a]">
+                    ({total} {total === 1 ? 'review' : 'reviews'})
+                  </span>
+                </div>
+              </div>
+
+              {/* Mobile-only Action Row: Write a review + Filter icon button */}
+              <div className="flex items-center justify-between sm:justify-end gap-2.5 lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setShowForm(true)}
+                  className="flex-1 sm:flex-none h-11 px-7 rounded-full border border-[#123123] bg-white hover:bg-forest hover:text-white text-[#123123] text-[13px] font-semibold transition-colors"
+                >
+                  Write a review
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowFilters((v) => !v)}
+                  aria-label="Filter reviews"
+                  aria-expanded={showFilters}
+                  className={`w-11 h-11 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                    showFilters || starFilter !== 0
+                      ? 'border-forest bg-forest text-limepill'
+                      : 'border-[#cfd6cd] bg-white hover:border-forest text-[#123123]'
+                  }`}
+                >
+                  <SlidersHorizontal className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Desktop inline filter tabs */}
+              <div className="hidden lg:flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {[
+                  { val: 0, label: 'All' },
+                  ...(allReviewMedia.length > 0
+                    ? [{ val: 'media', label: `Media (${allReviewMedia.length})` }]
+                    : []),
+                  { val: 5, label: '5 Stars' },
+                  { val: 4, label: '4 Stars' },
+                  { val: 3, label: '3 Stars' },
+                ].map((opt) => (
+                  <button
+                    key={String(opt.val)}
+                    type="button"
+                    onClick={() => setStarFilter(opt.val)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+                      starFilter === opt.val
+                        ? 'bg-forest text-white'
+                        : 'bg-surface-card text-[#4d534c] hover:bg-sage-wash'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Mobile Expandable Filter Chips */}
+            {showFilters && (
+              <div className="flex lg:hidden items-center gap-2 overflow-x-auto no-scrollbar pb-1 animate-fade-up">
+                {[
+                  { val: 0, label: 'All' },
+                  { val: 'media', label: `Photos & Video (${allReviewMedia.length})` },
+                  { val: 5, label: '5 Stars' },
+                  { val: 4, label: '4 Stars' },
+                  { val: 3, label: '3 Stars' },
+                ].map((opt) => (
+                  <button
+                    key={String(opt.val)}
+                    type="button"
+                    onClick={() => setStarFilter(opt.val)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+                      starFilter === opt.val
+                        ? 'bg-forest text-white'
+                        : 'bg-surface-card text-[#4d534c] hover:bg-sage-wash'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
           {/* Aggregated Customer Photos & Short Videos Strip */}
           {allReviewMedia.length > 0 && (
@@ -716,6 +812,7 @@ export default function ProductCommunitySection({
               })}
             </div>
           )}
+          </div>
         </div>
       </section>
 

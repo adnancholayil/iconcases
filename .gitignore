@@ -1,7 +1,66 @@
+# Dependencies
 node_modules/
+.pnp
+.pnp.js
+
+# Next.js build & caches
 .next/
 out/
-.env*.local
-.DS_Store
+build/
+.turbo/
+.swc/
+next-env.d.ts
+
+# Deployment & cloud state
+.vercel/
+.netlify/
+
+# Environment variables & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+credentials.json
+serviceAccount*.json
+secrets/
+
+# Runtime user uploads & media caches (served via backend /uploads)
+public/uploads/*
+!public/uploads/.gitkeep
+public/images/uploads/
 public/videos/uploads/
-public/uploads/reviews/
+
+# Testing & coverage
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Logs & diagnostics
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Temp & backups
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+
+# IDE & OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.sublime-*

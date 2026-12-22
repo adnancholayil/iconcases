@@ -1,4 +1,7 @@
 /** @type {import('next').NextConfig} */
+const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const apiOrigin = apiUrl.replace(/\/api\/?$/, '');
+
 const nextConfig = {
   compress: true,
   poweredByHeader: false,
@@ -6,10 +9,18 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  async rewrites() {
+    return [
+      {
+        source: '/uploads/:path*',
+        destination: `${apiOrigin}/uploads/:path*`,
+      },
+    ];
+  },
   async headers() {
     return [
       {
-        source: '/images/uploads/:path*',
+        source: '/uploads/:path*',
         headers: [
           {
             key: 'Cache-Control',

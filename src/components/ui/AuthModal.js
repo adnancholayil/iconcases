@@ -367,23 +367,6 @@ export default function AuthModal() {
     }
   };
 
-  // Quick demo sign-in shortcut (Amazon/Flipkart testing convenience)
-  const handleDemoLogin = async () => {
-    setError('');
-    setSubmitting(true);
-    try {
-      setIdentifierInput('demo@covera.co');
-      const idRes = await identifyUser('demo@covera.co');
-      setAccountMeta(idRes.data);
-      setPassword('password123');
-      setStep('password');
-    } catch (err) {
-      setError(err.message || 'Demo account unavailable.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   const handleChangeIdentifier = () => {
     setStep('identify');
     setOtpDigits(EMPTY_OTP);
@@ -562,15 +545,6 @@ export default function AuthModal() {
               <div className="pt-1 flex items-center justify-between gap-2 text-[11.5px] text-[#6a7269]">
                 <span>New to Icon? We&apos;ll set up your account automatically.</span>
               </div>
-
-              <button
-                type="button"
-                onClick={handleDemoLogin}
-                disabled={submitting}
-                className="w-full py-2 rounded-full border border-[#dbe1d8] hover:border-forest/40 text-xs font-medium text-forest transition-colors"
-              >
-                Try demo account (demo@covera.co)
-              </button>
             </form>
           )}
 
