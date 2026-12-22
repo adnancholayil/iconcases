@@ -10,12 +10,16 @@ const nextConfig = {
     unoptimized: true,
   },
   async rewrites() {
-    return [
-      {
-        source: '/uploads/:path*',
-        destination: `${apiOrigin}/uploads/:path*`,
-      },
-    ];
+    return {
+      // Static files in public/uploads/ (catalog WebPs) serve directly from Vercel CDN first;
+      // any newly uploaded runtime images/videos fall through to the backend API server.
+      fallback: [
+        {
+          source: '/uploads/:path*',
+          destination: `${apiOrigin}/uploads/:path*`,
+        },
+      ],
+    };
   },
   async headers() {
     return [
