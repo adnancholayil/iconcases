@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" width="800" height="620">
+  <defs>
+    <radialGradient id="magBg" cx="55%" cy="48%" r="70%">
+      <stop offset="0%" stop-color="#285842"/>
+      <stop offset="55%" stop-color="#133123"/>
+      <stop offset="100%" stop-color="#091a12"/>
+    </radialGradient>
+    <filter id="glowLime" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <rect width="800" height="620" fill="url(#magBg)"/>
+  <circle cx="400" cy="300" r="215" fill="none" stroke="#e7f991" stroke-width="1" opacity="0.16"/>
+  <circle cx="400" cy="300" r="165" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.12"/>
+  <circle cx="400" cy="278" r="105" fill="none" stroke="#e7f991" stroke-width="22" opacity="0.25" filter="url(#glowLime)"/>
+  <circle cx="400" cy="278" r="105" fill="none" stroke="#e7f991" stroke-width="20" opacity="0.86"/>
+  <rect x="389" y="410" width="22" height="58" rx="11" fill="#e7f991" opacity="0.86"/>
+</svg>

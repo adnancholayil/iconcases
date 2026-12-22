@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 820" width="1440" height="820">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#213c2f"/>
+      <stop offset="52%" stop-color="#152f23"/>
+      <stop offset="100%" stop-color="#0e2017"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#3c6650" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0e2017" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="creamCase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5f1e7"/>
+      <stop offset="100%" stop-color="#d8ceb9"/>
+    </linearGradient>
+    <linearGradient id="slateCase" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#90a587"/>
+      <stop offset="100%" stop-color="#4e6649"/>
+    </linearGradient>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+  <rect width="1440" height="820" fill="url(#bg2)"/>
+  <rect width="1440" height="820" fill="url(#spot)"/>
+
+  <!-- Architectural floating ring lines -->
+  <circle cx="720" cy="410" r="340" fill="none" stroke="#e7f991" stroke-width="0.8" opacity="0.14"/>
+  <circle cx="720" cy="410" r="460" fill="none" stroke="#ffffff" stroke-width="0.6" opacity="0.08"/>
+
+  <!-- Left floating case (Cream ceramic) -->
+  <g transform="translate(210, 120) rotate(-14)">
+    <rect x="20" y="34" width="230" height="448" rx="48" fill="#000" opacity="0.32" filter="url(#softShadow)"/>
+    <rect x="0" y="0" width="230" height="448" rx="48" fill="#173427"/>
+    <rect x="3" y="3" width="224" height="442" rx="45" fill="url(#creamCase)"/>
+    <circle cx="115" cy="235" r="58" fill="none" stroke="#ffffff" stroke-width="12" opacity="0.62"/>
+    <rect x="108" y="310" width="14" height="32" rx="7" fill="#ffffff" opacity="0.62"/>
+    <rect x="22" y="22" width="102" height="102" rx="26" fill="#133123"/>
+    <circle cx="48" cy="48" r="18" fill="#2d4c3d"/><circle cx="48" cy="48" r="12" fill="#0b100e"/>
+    <circle cx="48" cy="96" r="18" fill="#2d4c3d"/><circle cx="48" cy="96" r="12" fill="#0b100e"/>
+    <circle cx="96" cy="72" r="18" fill="#2d4c3d"/><circle cx="96" cy="72" r="12" fill="#0b100e"/>
+  </g>
+
+  <!-- Right floating case (Sage leather) -->
+  <g transform="translate(1015, 225) rotate(13)">
+    <rect x="20" y="34" width="230" height="448" rx="48" fill="#000" opacity="0.38" filter="url(#softShadow)"/>
+    <rect x="0" y="0" width="230" height="448" rx="48" fill="#1e2a1f"/>
+    <rect x="3" y="3" width="224" height="442" rx="45" fill="url(#slateCase)"/>
+    <circle cx="115" cy="235" r="58" fill="none" stroke="#e7f991" stroke-width="12" opacity="0.3"/>
+    <rect x="108" y="310" width="14" height="32" rx="7" fill="#e7f991" opacity="0.3"/>
+    <rect x="22" y="22" width="102" height="102" rx="26" fill="#1c271d"/>
+    <circle cx="48" cy="48" r="18" fill="#3a4c3c"/><circle cx="48" cy="48" r="12" fill="#0b100e"/>
+    <circle cx="48" cy="96" r="18" fill="#3a4c3c"/><circle cx="48" cy="96" r="12" fill="#0b100e"/>
+    <circle cx="96" cy="72" r="18" fill="#3a4c3c"/><circle cx="96" cy="72" r="12" fill="#0b100e"/>
+  </g>
+</svg>

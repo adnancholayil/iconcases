@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" width="800" height="620">
+  <defs>
+    <linearGradient id="leatherBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b6248"/>
+      <stop offset="48%" stop-color="#603f2c"/>
+      <stop offset="100%" stop-color="#382217"/>
+    </linearGradient>
+    <filter id="lGrain">
+      <feTurbulence type="turbulence" baseFrequency="0.55" numOctaves="3" seed="9" result="n"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.08  0 0 0 0 0.05  0 0 0 0 0.03  0 0 0 0.16 0" in="n" result="g"/>
+      <feComposite operator="over" in="g" in2="SourceGraphic"/>
+    </filter>
+  </defs>
+  <rect width="800" height="620" fill="url(#leatherBg)" filter="url(#lGrain)"/>
+  <g transform="translate(260, 145) rotate(-11)">
+    <rect x="0" y="0" width="280" height="530" rx="58" fill="#2a1a12" opacity="0.55"/>
+    <rect x="10" y="8" width="268" height="518" rx="52" fill="#523525" stroke="#a6875d" stroke-width="2.5"/>
+    <rect x="34" y="34" width="114" height="114" rx="28" fill="#23160f" stroke="#a6875d" stroke-width="2"/>
+    <circle cx="64" cy="64" r="20" fill="#a6875d"/><circle cx="64" cy="64" r="14" fill="#0d0e0f"/>
+    <circle cx="64" cy="118" r="20" fill="#a6875d"/><circle cx="64" cy="118" r="14" fill="#0d0e0f"/>
+    <circle cx="118" cy="91" r="20" fill="#a6875d"/><circle cx="118" cy="91" r="14" fill="#0d0e0f"/>
+    <circle cx="144" cy="278" r="68" fill="none" stroke="#e9d8ba" stroke-width="14" opacity="0.22"/>
+  </g>
+</svg>

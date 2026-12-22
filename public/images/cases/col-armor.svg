@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" width="800" height="620">
+  <defs>
+    <linearGradient id="armorBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1b5470"/>
+      <stop offset="52%" stop-color="#10364c"/>
+      <stop offset="100%" stop-color="#091f2d"/>
+    </linearGradient>
+    <pattern id="carbonCard" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <rect width="14" height="14" fill="#172022"/>
+      <rect x="0" y="0" width="7" height="7" fill="#233033"/>
+      <rect x="7" y="7" width="7" height="7" fill="#233033"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="620" fill="url(#armorBg)"/>
+  <g transform="translate(215, 115) rotate(8)">
+    <rect x="0" y="0" width="380" height="620" rx="76" fill="#0b1012"/>
+    <rect x="8" y="8" width="364" height="604" rx="70" fill="url(#carbonCard)"/>
+    <rect x="44" y="44" width="154" height="154" rx="38" fill="#0d1416" stroke="#476670" stroke-width="3"/>
+    <circle cx="85" cy="85" r="28" fill="#4f6c75"/><circle cx="85" cy="85" r="20" fill="#081216"/>
+    <circle cx="85" cy="85" r="8" fill="#1d4454"/>
+    <circle cx="85" cy="155" r="28" fill="#4f6c75"/><circle cx="85" cy="155" r="20" fill="#081216"/>
+    <circle cx="85" cy="155" r="8" fill="#1d4454"/>
+    <circle cx="155" cy="120" r="28" fill="#4f6c75"/><circle cx="155" cy="120" r="20" fill="#081216"/>
+    <circle cx="155" cy="120" r="8" fill="#1d4454"/>
+  </g>
+</svg>

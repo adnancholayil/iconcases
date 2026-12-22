@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 420" width="760" height="840" role="img" aria-label="hero-case-left.svg">
+  <defs>
+    
+    <linearGradient id="heroSageCase" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#204935"/>
+      <stop offset="50%" stop-color="#133324"/>
+      <stop offset="100%" stop-color="#0b2016"/>
+    </linearGradient>
+    <radialGradient id="heroGlow" cx="46%" cy="44%" r="58%">
+      <stop offset="0%" stop-color="#8b9678"/>
+      <stop offset="100%" stop-color="#6f7a5e"/>
+    </radialGradient>
+    <linearGradient id="glassSheen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="32%" stop-color="#ffffff" stop-opacity="0.04"/>
+      <stop offset="68%" stop-color="#000000" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="rimHighlight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.105"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+    </linearGradient>
+    <radialGradient id="lensGlass" cx="38%" cy="34%" r="65%">
+      <stop offset="0%" stop-color="#3e6b58"/>
+      <stop offset="28%" stop-color="#1a4633"/>
+      <stop offset="62%" stop-color="#080b0d"/>
+      <stop offset="100%" stop-color="#020304"/>
+    </radialGradient>
+    <radialGradient id="lensCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#091318"/>
+      <stop offset="55%" stop-color="#050608"/>
+      <stop offset="100%" stop-color="#17242c"/>
+    </radialGradient>
+    <radialGradient id="shadowSoft" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0c1510" stop-opacity="0.34"/>
+      <stop offset="60%" stop-color="#0c1510" stop-opacity="0.119"/>
+      <stop offset="100%" stop-color="#0c1510" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="dropBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="microGrain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.92" numOctaves="3" seed="7" result="noise"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.055 0" in="noise" result="softNoise"/>
+      <feComposite operator="over" in="softNoise" in2="SourceGraphic"/>
+    </filter>
+    <filter id="pebbleLeather" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="turbulence" baseFrequency="0.42" numOctaves="3" seed="14" result="grain"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.08  0 0 0 0 0.07  0 0 0 0 0.06  0 0 0 0.12 0" in="grain" result="tinted"/>
+      <feComposite operator="over" in="tinted" in2="SourceGraphic"/>
+    </filter>
+    <clipPath id="bodyClip">
+      <rect x="98" y="34" width="184" height="352" rx="38" ry="38"/>
+    </clipPath>
+    <clipPath id="bumpClip">
+      <rect x="114" y="49" width="84" height="84" rx="22" ry="22"/>
+    </clipPath>
+    <pattern id="aramidWeave" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(42)">
+      <rect width="10" height="10" fill="#18211d"/>
+      <rect x="0" y="0" width="5" height="5" fill="#232f29"/>
+      <rect x="5" y="5" width="5" height="5" fill="#232f29"/>
+      <path d="M0,5 L5,0 M5,10 L10,5" stroke="#2f3f36" stroke-width="0.9" opacity="0.65"/>
+    </pattern>
+  </defs>
+
+  <rect width="380" height="420" fill="url(#heroGlow)"/>
+
+  <!-- Grounded ambient studio shadow -->
+  <ellipse cx="190" cy="396" rx="92" ry="13" fill="url(#shadowSoft)"/>
+  <ellipse cx="190" cy="394" rx="68" ry="7" fill="#0d1410" opacity="0.18700000000000003"/>
+
+  <g transform="rotate(-11 190 210)">
+    <!-- Subtle side elevation shadow -->
+    <rect x="103" y="41" width="184" height="352" rx="38" fill="#0c1510" opacity="0.16" filter="url(#dropBlur)"/>
+
+    <!-- Machined tactile side buttons -->
+    <!-- Right side (power) -->
+    <rect x="280.5" y="138" width="4.5" height="44" rx="2.2" fill="#163a29"/>
+    <!-- Left side (action + volume up/down) -->
+    <rect x="95" y="102" width="4.5" height="20" rx="2.2" fill="#163a29"/>
+    <rect x="95" y="134" width="4.5" height="34" rx="2.2" fill="#163a29"/>
+    <rect x="95" y="177" width="4.5" height="34" rx="2.2" fill="#163a29"/>
+
+    <!-- Outer protective bumper frame -->
+    <rect x="96" y="32" width="188" height="356" rx="40" ry="40" fill="#0d2218"/>
+
+    <!-- Main backplate surface -->
+    <g clip-path="url(#bodyClip)">
+      <rect x="98" y="34" width="184" height="352" rx="38" fill="url(#heroSageCase)" filter="url(#pebbleLeather)"/>
+      
+      <!-- Soft directional studio sheen -->
+      <rect x="98" y="34" width="184" height="352" rx="38" fill="url(#glassSheen)"/>
+      
+      <circle cx="190" cy="212" r="49" fill="none" stroke="rgba(231,249,145,0.44)" stroke-width="11" opacity="0.88"/>
+      <rect x="184.5" y="274" width="11" height="27" rx="5.5" fill="rgba(231,249,145,0.44)" opacity="0.88"/>
+        
+      
+      
+      <text x="190" y="328" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="22" letter-spacing="-0.4" fill="rgba(247,250,244,0.9)">covera</text>
+      <text x="190" y="343" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="6.8" font-weight="600" letter-spacing="2.2" fill="rgba(231,249,145,0.75)">SIGNATURE EDITION</text>
+        
+    </g>
+
+    <!-- Fine chamfered bezel highlight -->
+    <rect x="97.2" y="33.2" width="185.6" height="353.6" rx="38.8" fill="none" stroke="url(#rimHighlight)" stroke-width="1.4"/>
+
+    <!-- Raised camera plateau housing -->
+    <rect x="115" y="51" width="84" height="84" rx="22" fill="#070a08" opacity="0.28"/>
+    <rect x="113.5" y="48.5" width="85" height="85" rx="22.5" fill="#2e5642"/>
+    <g clip-path="url(#bumpClip)">
+      <rect x="114" y="49" width="84" height="84" rx="22" fill="#0e241a"/>
+      <rect x="114" y="49" width="84" height="84" rx="22" fill="url(#glassSheen)"/>
+    </g>
+    <rect x="114" y="49" width="84" height="84" rx="22" fill="none" stroke="url(#rimHighlight)" stroke-width="1.2"/>
+
+    <!-- Top-left camera lens -->
+    <g transform="translate(135, 70)">
+      <circle r="15.8" fill="#3e6953"/>
+      <circle r="13.8" fill="#0e1211"/>
+      <circle r="10.8" fill="url(#lensGlass)"/>
+      <circle r="5.6" fill="url(#lensCore)"/>
+      <circle cx="-3.6" cy="-3.8" r="2.1" fill="#d8fff0" opacity="0.55"/>
+      <circle cx="3.2" cy="3.5" r="1.2" fill="#70b3ff" opacity="0.45"/>
+    </g>
+
+    <!-- Bottom-left camera lens -->
+    <g transform="translate(135, 112)">
+      <circle r="15.8" fill="#3e6953"/>
+      <circle r="13.8" fill="#0e1211"/>
+      <circle r="10.8" fill="url(#lensGlass)"/>
+      <circle r="5.6" fill="url(#lensCore)"/>
+      <circle cx="-3.6" cy="-3.8" r="2.1" fill="#d8fff0" opacity="0.55"/>
+      <circle cx="3.2" cy="3.5" r="1.2" fill="#70b3ff" opacity="0.45"/>
+    </g>
+
+    <!-- Middle-right telephoto camera lens -->
+    <g transform="translate(177, 91)">
+      <circle r="15.8" fill="#3e6953"/>
+      <circle r="13.8" fill="#0e1211"/>
+      <circle r="10.8" fill="url(#lensGlass)"/>
+      <circle r="5.6" fill="url(#lensCore)"/>
+      <circle cx="-3.6" cy="-3.8" r="2.1" fill="#d8fff0" opacity="0.55"/>
+      <circle cx="3.2" cy="3.5" r="1.2" fill="#70b3ff" opacity="0.45"/>
+    </g>
+
+    <!-- TrueTone Flash -->
+    <g transform="translate(177, 65)">
+      <circle r="6.2" fill="#2c332f"/>
+      <circle r="4.6" fill="#ebe3c7"/>
+      <circle r="2.4" fill="#fffaf0" opacity="0.9"/>
+    </g>
+
+    <!-- LiDAR Scanner & mic -->
+    <circle cx="177" cy="117" r="5.2" fill="#0f1412" stroke="#2f3733" stroke-width="0.9"/>
+    <circle cx="177" cy="117" r="3" fill="#050706"/>
+    <circle cx="177" cy="127" r="1.3" fill="#090c0b"/>
+  </g>
+</svg>
