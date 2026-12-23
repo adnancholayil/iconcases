@@ -5,6 +5,7 @@ import { Plus, Pencil, Trash2, X, Check } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
 import CustomSelect from '@/components/ui/CustomSelect';
 import MultiImageUploader from '@/components/admin/MultiImageUploader';
+import DeviceImagesField from '@/components/admin/DeviceImagesField';
 import ProductEverydayCarry from '@/components/admin/ProductEverydayCarry';
 import Pagination from '@/components/ui/Pagination';
 import { adminFetch } from '@/lib/adminApi';
@@ -39,6 +40,7 @@ const EMPTY_FORM = {
   shortDescription: '',
   description: '',
   compatibility: ['iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16', 'iPhone 15 Pro'],
+  deviceImages: {},
   benefits: 'Raised lens protection\nN52 MagSafe array\nMicrofiber interior lining',
   gallery: [],
   variants: [],
@@ -118,6 +120,10 @@ export default function AdminProductsPage() {
       compatibility: Array.isArray(p.compatibility) && p.compatibility.length > 0
         ? p.compatibility
         : ['iPhone 16 Pro Max', 'iPhone 16 Pro'],
+      deviceImages:
+        p.deviceImages && typeof p.deviceImages === 'object' && !Array.isArray(p.deviceImages)
+          ? { ...p.deviceImages }
+          : {},
       benefits: (p.benefits || []).join('\n'),
       gallery: existingGallery,
       variants: Array.isArray(p.variants)
@@ -243,11 +249,21 @@ export default function AdminProductsPage() {
           ? form.gallery
           : cleanVariants[0]?.gallery || [mainImage];
 
+      const cleanDeviceImages = {};
+      if (form.deviceImages && typeof form.deviceImages === 'object') {
+        Object.entries(form.deviceImages).forEach(([model, url]) => {
+          if (form.compatibility.includes(model) && String(url || '').trim()) {
+            cleanDeviceImages[model] = String(url).trim();
+          }
+        });
+      }
+
       const payload = {
         ...form,
         image: mainImage,
         gallery: finalGallery,
         variants: cleanVariants,
+        deviceImages: cleanDeviceImages,
         badge: form.badge || null,
         compareAtPrice:
           form.compareAtPrice === '' ? null : Number(form.compareAtPrice),
@@ -788,6 +804,14 @@ export default function AdminProductsPage() {
                     </button>
                   </div>
                 </div>
+
+                {/* Device-Specific Case Images (Optional per Phone Model) */}
+                <DeviceImagesField
+                  devices={form.compatibility}
+                  deviceImages={form.deviceImages}
+                  defaultImage={form.gallery?.[0] || form.variants?.[0]?.gallery?.[0] || ''}
+                  onChange={(nextMap) => setForm((prev) => ({ ...prev, deviceImages: nextMap }))}
+                />
 
                 {/* Optional Product-Specific Everyday Carry Media */}
                 <ProductEverydayCarry productSlug={editingId ? form.slug : ''} />

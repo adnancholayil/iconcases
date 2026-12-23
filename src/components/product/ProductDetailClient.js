@@ -80,40 +80,6 @@ export default function ProductDetailClient({
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const activeVariant = variants[selectedVariantIdx] || null;
 
-  // Real uploaded gallery images + automatic zoomed-top 2nd close-up slide for every product/variant
-  const realGallery = (() => {
-    let rawItems = [];
-    if (activeVariant) {
-      const list =
-        Array.isArray(activeVariant.gallery) && activeVariant.gallery.length > 0
-          ? activeVariant.gallery
-          : [activeVariant.image];
-      rawItems = Array.from(new Set(list.filter(Boolean))).map((src, i) => ({
-        src,
-        label: `${activeVariant.name} view ${i + 1}`,
-        isTopZoom: false,
-      }));
-    } else {
-      const baseList =
-        Array.isArray(product.gallery) && product.gallery.length > 0
-          ? product.gallery
-          : [product.image];
-      rawItems = Array.from(new Set(baseList.filter(Boolean))).map((src, i) => ({
-        src,
-        label: `View ${i + 1}`,
-        isTopZoom: false,
-      }));
-    }
-    if (rawItems.length === 0) return [];
-    const first = rawItems[0];
-    const zoomedTopSlide = {
-      src: first.src,
-      label: `${first.label} top detail`,
-      isTopZoom: true,
-    };
-    return [first, zoomedTopSlide, ...rawItems.slice(1)];
-  })();
-
   const isAccessory = product.productType === 'accessory';
   const accessoryOptions =
     isAccessory && Array.isArray(product.compatibility) && product.compatibility.length > 0
@@ -145,6 +111,59 @@ export default function ProductDetailClient({
   const [selectedDevice, setSelectedDevice] = useState(
     deviceOptions[0] || { brand: 'Apple', model: 'iPhone 16 Pro' }
   );
+  const [preferDeviceImage, setPreferDeviceImage] = useState(true);
+
+  const deviceImgMap =
+    product.deviceImages && typeof product.deviceImages === 'object'
+      ? product.deviceImages
+      : {};
+  const activeDeviceImage = !isAccessory
+    ? deviceImgMap[selectedDevice?.model] || ''
+    : '';
+
+  // Real uploaded gallery images + selected device photo override + zoomed-top 2nd close-up slide
+  const realGallery = (() => {
+    let rawItems = [];
+    if (activeVariant) {
+      const list =
+        Array.isArray(activeVariant.gallery) && activeVariant.gallery.length > 0
+          ? activeVariant.gallery
+          : [activeVariant.image];
+      rawItems = Array.from(new Set(list.filter(Boolean))).map((src, i) => ({
+        src,
+        label: `${activeVariant.name} view ${i + 1}`,
+        isTopZoom: false,
+      }));
+    } else {
+      const baseList =
+        Array.isArray(product.gallery) && product.gallery.length > 0
+          ? product.gallery
+          : [product.image];
+      rawItems = Array.from(new Set(baseList.filter(Boolean))).map((src, i) => ({
+        src,
+        label: `View ${i + 1}`,
+        isTopZoom: false,
+      }));
+    }
+    if (preferDeviceImage && activeDeviceImage) {
+      rawItems = [
+        {
+          src: activeDeviceImage,
+          label: `${selectedDevice.model} case`,
+          isTopZoom: false,
+        },
+        ...rawItems.filter((item) => item.src !== activeDeviceImage),
+      ];
+    }
+    if (rawItems.length === 0) return [];
+    const first = rawItems[0];
+    const zoomedTopSlide = {
+      src: first.src,
+      label: `${first.label} top detail`,
+      isTopZoom: true,
+    };
+    return [first, zoomedTopSlide, ...rawItems.slice(1)];
+  })();
   const [deviceOpen, setDeviceOpen] = useState(false);
   const [deviceSearch, setDeviceSearch] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -598,7 +617,7 @@ export default function ProductDetailClient({
                     <span className="flex items-center gap-2.5 min-w-0">
                       <span className="w-8 h-8 rounded-full bg-surface-card border border-[#e3e7e0] overflow-hidden shrink-0 flex items-center justify-center p-0.5">
                         <img
-                          src={activeVariant?.image || product.image}
+                          src={activeDeviceImage || activeVariant?.image || product.image}
                           alt={`${selectedDevice.model} ${activeVariant?.name || ''}`}
                           className="w-full h-full object-contain"
                         />
@@ -642,7 +661,7 @@ export default function ProductDetailClient({
                           filteredDevices.map((opt) => {
                             const isSel = opt.model === selectedDevice.model;
                             const optImg =
-                              product.deviceImages?.[opt.model] ||
+                              deviceImgMap[opt.model] ||
                               activeVariant?.image ||
                               product.image;
                             return (
@@ -651,6 +670,8 @@ export default function ProductDetailClient({
                                 type="button"
                                 onClick={() => {
                                   setSelectedDevice(opt);
+                                  setPreferDeviceImage(Boolean(deviceImgMap[opt.model]));
+                                  setActiveThumbIdx(0);
                                   setDeviceOpen(false);
                                 }}
                                 className={`w-full px-3 py-2 text-left text-[13px] flex items-center justify-between gap-2 transition-colors ${
@@ -702,7 +723,11 @@ export default function ProductDetailClient({
                         <button
                           key={v.name}
                           type="button"
-                          onClick={() => setSelectedVariantIdx(i)}
+                          onClick={() => {
+                            setSelectedVariantIdx(i);
+                            setPreferDeviceImage(false);
+                            setActiveThumbIdx(0);
+                          }}
                           title={v.name}
                           aria-label={`Select color ${v.name}`}
                           className={`w-8 h-8 rounded-full p-0.5 border transition-all ${
@@ -975,7 +1000,7 @@ export default function ProductDetailClient({
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="w-10 h-10 rounded-xl bg-surface-card border border-[#e3e7e0] overflow-hidden shrink-0 flex items-center justify-center p-0.5">
               <img
-                src={activeVariant?.image || product.image}
+                src={(preferDeviceImage && activeDeviceImage) || activeVariant?.image || product.image}
                 alt={product.name}
                 className="w-full h-full object-contain"
               />
