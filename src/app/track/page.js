@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
+  AlertCircle,
   ArrowRight,
   Check,
   ChevronDown,
@@ -90,6 +91,9 @@ function TrackOrderContent() {
       setError(err.message || 'Could not locate this order.');
       if (/mobile number/i.test(err.message || '')) {
         setNeedsPhone(true);
+        setTimeout(() => document.getElementById('tr-phone')?.focus(), 80);
+      } else {
+        setTimeout(() => document.getElementById('tr-order')?.focus(), 80);
       }
     } finally {
       setLoading(false);
@@ -183,10 +187,18 @@ function TrackOrderContent() {
                 id="tr-order"
                 type="text"
                 required
+                aria-invalid={Boolean(error && !needsPhone)}
                 value={orderInput}
-                onChange={(e) => setOrderInput(e.target.value.toUpperCase())}
+                onChange={(e) => {
+                  setOrderInput(e.target.value.toUpperCase());
+                  if (error) setError('');
+                }}
                 placeholder="CVR-123456"
-                className="w-full h-11 px-3.5 rounded-xl border border-[#d6dcd4] bg-white text-sm font-mono uppercase text-[#111311] placeholder:text-[#969e95] focus:outline-none focus:border-forest"
+                className={`w-full h-11 px-3.5 rounded-xl border bg-white text-sm font-mono uppercase text-[#111311] placeholder:text-[#969e95] focus:outline-none ${
+                  error && !needsPhone
+                    ? 'border-[#b94a3e] ring-1 ring-[#b94a3e]/20 focus:border-[#b94a3e]'
+                    : 'border-[#d6dcd4] focus:border-forest'
+                }`}
               />
             </div>
             <div className="sm:col-span-4">
@@ -194,7 +206,7 @@ function TrackOrderContent() {
                 htmlFor="tr-phone"
                 className="block text-[11px] font-medium text-[#525c51] mb-1"
               >
-                Mobile {needsPhone ? '(required)' : '(optional if signed in)'}
+                Mobile {needsPhone ? '(required)' : '(for verification)'}
               </label>
               <div className="relative flex items-center">
                 <span className="absolute left-3 text-xs font-semibold text-forest border-r border-[#dde3db] pr-2 select-none">
@@ -205,12 +217,18 @@ function TrackOrderContent() {
                   type="tel"
                   inputMode="numeric"
                   maxLength={10}
+                  aria-invalid={Boolean(needsPhone)}
                   value={phoneInput}
-                  onChange={(e) =>
-                    setPhoneInput(e.target.value.replace(/\D/g, '').slice(0, 10))
-                  }
+                  onChange={(e) => {
+                    setPhoneInput(e.target.value.replace(/\D/g, '').slice(0, 10));
+                    if (error) setError('');
+                  }}
                   placeholder="9876543210"
-                  className="w-full h-11 pl-[50px] pr-3 rounded-xl border border-[#d6dcd4] bg-white text-sm tabular-nums text-[#111311] placeholder:text-[#969e95] focus:outline-none focus:border-forest"
+                  className={`w-full h-11 pl-[50px] pr-3 rounded-xl border bg-white text-sm tabular-nums text-[#111311] placeholder:text-[#969e95] focus:outline-none ${
+                    needsPhone
+                      ? 'border-[#b94a3e] ring-1 ring-[#b94a3e]/20 focus:border-[#b94a3e]'
+                      : 'border-[#d6dcd4] focus:border-forest'
+                  }`}
                 />
               </div>
             </div>
@@ -226,8 +244,12 @@ function TrackOrderContent() {
             </div>
           </div>
           {error && (
-            <p className="mt-3 px-3.5 py-2 rounded-xl bg-badge-sale/10 text-badge-sale text-xs font-medium">
-              {error}
+            <p
+              role="alert"
+              className="mt-3 flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-[#b94a3e]/10 border border-[#b94a3e]/25 text-[#9c372d] text-xs font-medium"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
             </p>
           )}
         </form>
@@ -646,9 +668,9 @@ function TrackOrderContent() {
 
       {!order && !loading && myOrders.length === 0 && (
         <p className="text-center text-xs text-[#6d766c] pt-2">
-          Need help?{' '}
-          <Link href="/account" className="font-semibold text-forest hover:underline">
-            View all orders in Account
+          Still looking for your case?{' '}
+          <Link href="/shop" className="font-semibold text-forest hover:underline">
+            Continue shopping
           </Link>
         </p>
       )}

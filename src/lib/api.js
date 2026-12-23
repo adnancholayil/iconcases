@@ -223,7 +223,7 @@ export const submitProductReview = (slug, data) =>
   });
 
 export const uploadReviewMediaFile = async (slug, file) => {
-  const res = await fetch(`${API_URL}/products/${encodeURIComponent(slug)}/reviews/media`, {
+  const res = await fetch(`${API_BASE}/products/${encodeURIComponent(slug)}/reviews/media`, {
     method: 'POST',
     headers: {
       'Content-Type': file.type || (file.name?.toLowerCase().endsWith('.webp') ? 'image/webp' : 'application/octet-stream'),

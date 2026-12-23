@@ -11,9 +11,10 @@ export default function Toast() {
   const isError = toast.type === 'error';
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] animate-fade-up">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[110] w-max max-w-[calc(100vw-2rem)] animate-fade-up">
       <div
-        className={`flex items-center gap-2.5 px-4 py-2.5 rounded-full shadow-nav text-sm font-medium ${
+        role={isError ? 'alert' : 'status'}
+        className={`flex items-center gap-2.5 px-4 py-2.5 rounded-2xl sm:rounded-full shadow-nav text-sm font-medium ${
           isError ? 'bg-[#b94a3e] text-white' : 'bg-forest text-white'
         }`}
       >
@@ -24,11 +25,11 @@ export default function Toast() {
             <Check className="w-3 h-3 stroke-[2.8]" />
           </span>
         )}
-        <span className="whitespace-nowrap">{toast.message}</span>
+        <span className="leading-snug">{toast.message}</span>
         <button
           onClick={dismissToast}
           aria-label="Dismiss notification"
-          className="ml-1 opacity-70 hover:opacity-100 transition-opacity"
+          className="ml-1 opacity-75 hover:opacity-100 transition-opacity shrink-0"
         >
           <X className="w-3.5 h-3.5" />
         </button>

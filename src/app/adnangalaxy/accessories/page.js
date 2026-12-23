@@ -698,9 +698,16 @@ export default function AdminAccessoriesPage() {
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t border-[#eef1ec] bg-[#fafbf9] flex items-center justify-between gap-3 shrink-0">
-              <p className="text-xs text-rose-600 font-medium truncate">{error}</p>
-              <div className="flex items-center gap-2 shrink-0">
+            <div className="px-6 py-4 border-t border-[#eef1ec] bg-[#fafbf9] space-y-2.5 shrink-0">
+              {error && (
+                <p
+                  role="alert"
+                  className="text-xs text-[#9c372d] bg-[#b94a3e]/10 border border-[#b94a3e]/20 px-3 py-2 rounded-xl font-medium"
+                >
+                  {error}
+                </p>
+              )}
+              <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}

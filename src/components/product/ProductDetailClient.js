@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
 import {
+  AlertCircle,
   Bookmark,
   Check,
   ChevronDown,
@@ -812,9 +813,16 @@ export default function ProductDetailClient({
                     inputMode="numeric"
                     maxLength={6}
                     value={pincode}
-                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
+                    onChange={(e) => {
+                      setPincode(e.target.value.replace(/\D/g, ''));
+                      if (deliveryResult && !deliveryResult.valid) setDeliveryResult(null);
+                    }}
                     placeholder="Check delivery pincode (6 digits)"
-                    className="w-full h-10 pl-10 pr-3 rounded-full border border-[#d6ddd4] text-[12.5px] focus:outline-none focus:border-forest"
+                    className={`w-full h-10 pl-10 pr-3 rounded-full border text-[12.5px] focus:outline-none ${
+                      deliveryResult && !deliveryResult.valid
+                        ? 'border-[#b94a3e] focus:border-[#b94a3e]'
+                        : 'border-[#d6ddd4] focus:border-forest'
+                    }`}
                   />
                 </div>
                 <button
@@ -826,11 +834,13 @@ export default function ProductDetailClient({
               </form>
               {deliveryResult && (
                 <p
-                  className={`mt-2 text-[12px] pl-1 ${
-                    deliveryResult.valid ? 'text-[#236b3e]' : 'text-badge-sale'
+                  role={deliveryResult.valid ? 'status' : 'alert'}
+                  className={`mt-2 text-[12px] pl-1 flex items-center gap-1.5 font-medium ${
+                    deliveryResult.valid ? 'text-[#236b3e]' : 'text-[#b94a3e]'
                   }`}
                 >
-                  {deliveryResult.text}
+                  {!deliveryResult.valid && <AlertCircle className="w-3.5 h-3.5 shrink-0" />}
+                  <span>{deliveryResult.text}</span>
                 </p>
               )}
               <p className="mt-2 pl-1 text-[11.5px] text-[#287043] font-medium flex items-center gap-1.5">

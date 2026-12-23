@@ -40,7 +40,7 @@ const NAV_DROPDOWNS = [
     label: 'Pages',
     items: [
       { title: 'Materials & Craft', href: '/about', desc: 'Design philosophy & drop tests' },
-      { title: 'Account', href: '/account', desc: 'Profile & order history' },
+      { title: 'Track Order', href: '/track', desc: 'Live shipment status' },
       { title: 'Shopping Bag', href: '/cart', desc: 'Review your carry' },
       { title: 'Checkout', href: '/checkout', desc: 'Complete your order' },
     ],

@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
+  AlertCircle,
   Check,
   CheckCircle2,
   Copy,
@@ -67,11 +68,46 @@ const INDIAN_STATES = [
 
 const BANKS = ['SBI', 'HDFC Bank', 'ICICI Bank', 'Axis Bank', 'Kotak', 'Federal Bank'];
 
+const FIELD_ID_MAP = {
+  fullName: 'co-fullname',
+  phone: 'co-phone',
+  postalCode: 'co-pincode',
+  city: 'co-city',
+  state: 'co-state',
+  address: 'co-address',
+  email: 'co-email',
+};
+
+const FIELD_ORDER = ['fullName', 'phone', 'postalCode', 'city', 'state', 'address', 'email'];
+
+const GUEST_ADDRESS_KEY = 'icon_guest_address';
+
 function cleanTenDigits(val) {
   let d = String(val || '').replace(/\D/g, '');
   if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
   if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
   return d.slice(0, 10);
+}
+
+function getInputClass(hasError, extra = '') {
+  return `w-full h-11 rounded-xl border bg-white text-[13.5px] text-[#111311] placeholder:text-[#969e95] focus:outline-none focus:ring-2 transition-colors ${
+    hasError
+      ? 'border-[#b94a3e] ring-1 ring-[#b94a3e]/20 focus:border-[#b94a3e] focus:ring-[#b94a3e]/15'
+      : 'border-[#d6dcd4] focus:border-forest focus:ring-forest/10'
+  } ${extra}`;
+}
+
+function FieldError({ message }) {
+  if (!message) return null;
+  return (
+    <p
+      role="alert"
+      className="mt-1.5 flex items-center gap-1 text-[11.5px] font-medium text-[#b94a3e] leading-snug"
+    >
+      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+      <span>{message}</span>
+    </p>
+  );
 }
 
 export default function CheckoutPage() {
@@ -118,11 +154,15 @@ export default function CheckoutPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [order, setOrder] = useState(null);
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [promoLoading, setPromoLoading] = useState(false);
+
+  const step1Ref = useRef(null);
+  const step2Ref = useRef(null);
 
   // Interactive PhonePe Gateway Modal state
   const [phonepeOrder, setPhonepeOrder] = useState(null);
@@ -182,6 +222,18 @@ export default function CheckoutPage() {
     if (!isAuthenticated) {
       setSavedAddresses([]);
       setAddressesLoaded(false);
+      // Restore guest's previous delivery details from this browser for quick repeat checkout
+      try {
+        const raw = window.localStorage.getItem(GUEST_ADDRESS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            applyAddressToForm(parsed);
+          }
+        }
+      } catch {
+        // Ignore storage errors
+      }
       return;
     }
     let cancelled = false;
@@ -274,7 +326,10 @@ export default function CheckoutPage() {
   const handleApplyPromo = async () => {
     setPromoError('');
     const code = promoInput.trim().toUpperCase();
-    if (!code) return;
+    if (!code) {
+      setPromoError('Please enter a promo code first.');
+      return;
+    }
     setPromoLoading(true);
     try {
       const res = await validateOfferCode(code, cart.subtotal);
@@ -282,14 +337,29 @@ export default function CheckoutPage() {
       showToast(`${res.data.code} applied`);
     } catch (err) {
       setAppliedPromo(null);
-      setPromoError(err.message || 'Invalid promo code.');
+      const msg = err.message || 'Invalid promo code.';
+      setPromoError(msg);
+      showToast(msg, 'error');
     } finally {
       setPromoLoading(false);
     }
   };
 
+  const clearFieldError = (name) => {
+    setFieldErrors((prev) => {
+      if (!prev[name]) return prev;
+      const next = { ...prev };
+      delete next[name];
+      if (Object.keys(next).length === 0) {
+        setError('');
+      }
+      return next;
+    });
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
+    clearFieldError(name);
     if (name === 'phone') {
       setForm((prev) => ({ ...prev, phone: cleanTenDigits(value) }));
       return;
@@ -301,19 +371,71 @@ export default function CheckoutPage() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const focusInvalidField = (fieldKey) => {
+    if (typeof document === 'undefined' || !fieldKey) return;
+    const el = document.getElementById(FIELD_ID_MAP[fieldKey] || fieldKey);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => el.focus?.({ preventScroll: true }), 220);
+    }
+  };
+
   const validateAddressStep = () => {
-    if (!form.fullName.trim()) return 'Please enter your full name.';
-    if (!/^[6-9]\d{9}$/.test(form.phone)) {
-      return 'Please enter a valid 10-digit Indian mobile number.';
+    const errors = {};
+    if (!form.fullName.trim()) {
+      errors.fullName = 'Please enter your full name.';
+    }
+    if (!form.phone) {
+      errors.phone = 'Please enter your 10-digit mobile number.';
+    } else if (!/^[6-9]\d{9}$/.test(form.phone)) {
+      errors.phone =
+        form.phone.length < 10
+          ? `Enter all 10 digits (${form.phone.length}/10 entered).`
+          : 'Enter a valid Indian mobile number starting with 6, 7, 8, or 9.';
+    }
+    if (!form.postalCode) {
+      errors.postalCode = 'Please enter your 6-digit pincode.';
+    } else if (!/^\d{6}$/.test(form.postalCode)) {
+      errors.postalCode = `Pincode must be 6 digits (${form.postalCode.length}/6 entered).`;
+    }
+    if (!form.city.trim()) {
+      errors.city = 'Please enter your city or district.';
+    }
+    if (!form.state.trim()) {
+      errors.state = 'Please select your state.';
+    }
+    if (!form.address.trim()) {
+      errors.address = 'Please enter your house/flat number and street address.';
     }
     if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
-      return 'Please enter a valid email address (or leave it blank).';
+      errors.email = 'Enter a valid email address or leave this blank.';
     }
-    if (!form.address.trim()) return 'Please enter your house/street delivery address.';
-    if (!form.city.trim()) return 'Please enter your city or town.';
-    if (!form.state.trim()) return 'Please select your state.';
-    if (!/^\d{6}$/.test(form.postalCode)) return 'Please enter a valid 6-digit pincode.';
-    return '';
+
+    const firstKey = FIELD_ORDER.find((key) => errors[key]) || '';
+    const firstMessage = firstKey ? errors[firstKey] : '';
+    const count = Object.keys(errors).length;
+    const summaryMessage =
+      count > 1
+        ? `${firstMessage} (+${count - 1} more ${count - 1 === 1 ? 'field' : 'fields'} need attention)`
+        : firstMessage;
+
+    return { errors, firstKey, firstMessage, summaryMessage };
+  };
+
+  const handleValidationFailure = (result, shouldFocus = true) => {
+    setFieldErrors(result.errors);
+    setError(result.summaryMessage);
+    showToast(result.firstMessage, 'error');
+    if (shouldFocus && result.firstKey) {
+      focusInvalidField(result.firstKey);
+    }
+  };
+
+  const scrollToStep = (ref) => {
+    if (typeof window === 'undefined') return;
+    setTimeout(() => {
+      ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
   };
 
   const handleSelectSavedAddress = (addr) => {
@@ -321,6 +443,7 @@ export default function CheckoutPage() {
     applyAddressToForm(addr);
     setShowAddressForm(false);
     setEditingAddressId('');
+    setFieldErrors({});
     setError('');
   };
 
@@ -340,6 +463,7 @@ export default function CheckoutPage() {
       postalCode: '',
       addressType: 'Home',
     }));
+    setFieldErrors({});
     setError('');
   };
 
@@ -348,31 +472,49 @@ export default function CheckoutPage() {
     setMakeDefaultAddr(Boolean(addr.isDefault));
     applyAddressToForm(addr);
     setShowAddressForm(true);
+    setFieldErrors({});
     setError('');
   };
 
   const handleSaveAddressAndContinue = async () => {
-    const err = validateAddressStep();
-    if (err) {
-      setError(err);
+    const result = validateAddressStep();
+    if (result.firstKey) {
+      handleValidationFailure(result, true);
       return;
     }
+
+    const payload = {
+      fullName: form.fullName.trim(),
+      phone: form.phone,
+      email: form.email.trim(),
+      address: form.address.trim(),
+      landmark: form.landmark.trim(),
+      city: form.city.trim(),
+      state: form.state.trim(),
+      postalCode: form.postalCode,
+      addressType: form.addressType,
+      country: form.country,
+      isDefault: makeDefaultAddr,
+    };
+
+    // Guest checkout: validate locally, remember in browser, and advance immediately to Payment
+    if (!isAuthenticated) {
+      try {
+        window.localStorage.setItem(GUEST_ADDRESS_KEY, JSON.stringify(payload));
+      } catch {
+        // Ignore storage errors
+      }
+      setFieldErrors({});
+      setError('');
+      setActiveStep(2);
+      scrollToStep(step2Ref);
+      return;
+    }
+
     setSavingAddress(true);
+    setFieldErrors({});
     setError('');
     try {
-      const payload = {
-        fullName: form.fullName.trim(),
-        phone: form.phone,
-        email: form.email.trim(),
-        address: form.address.trim(),
-        landmark: form.landmark.trim(),
-        city: form.city.trim(),
-        state: form.state.trim(),
-        postalCode: form.postalCode,
-        addressType: form.addressType,
-        country: form.country,
-        isDefault: makeDefaultAddr,
-      };
       const res = editingAddressId
         ? await updateAddress(editingAddressId, payload)
         : await createAddress(payload);
@@ -391,11 +533,11 @@ export default function CheckoutPage() {
       setEditingAddressId('');
       showToast(editingAddressId ? 'Address updated' : 'Address saved');
       setActiveStep(2);
-      if (typeof window !== 'undefined') {
-        window.scrollTo({ top: 120, behavior: 'smooth' });
-      }
+      scrollToStep(step2Ref);
     } catch (saveErr) {
-      setError(saveErr.message || 'Could not save address.');
+      const msg = saveErr.message || 'Could not save address. Please try again.';
+      setError(msg);
+      showToast(msg, 'error');
     } finally {
       setSavingAddress(false);
     }
@@ -433,26 +575,30 @@ export default function CheckoutPage() {
   };
 
   const handleProceedToPayment = () => {
-    const err = validateAddressStep();
-    if (err) {
-      setError(err);
+    const result = validateAddressStep();
+    if (result.firstKey) {
+      setShowAddressForm(true);
+      handleValidationFailure(result, false);
+      setTimeout(() => focusInvalidField(result.firstKey), 80);
       return;
     }
+    setFieldErrors({});
     setError('');
     setActiveStep(2);
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 120, behavior: 'smooth' });
-    }
+    scrollToStep(step2Ref);
   };
 
   const handlePlaceOrder = async (e) => {
     e?.preventDefault();
-    const addrErr = validateAddressStep();
-    if (addrErr) {
+    const result = validateAddressStep();
+    if (result.firstKey) {
       setActiveStep(1);
-      setError(addrErr);
+      setShowAddressForm(true);
+      handleValidationFailure(result, false);
+      setTimeout(() => focusInvalidField(result.firstKey), 100);
       return;
     }
+    setFieldErrors({});
     setError('');
     setSubmitting(true);
     try {
@@ -492,7 +638,9 @@ export default function CheckoutPage() {
       setOrder(created);
       showToast('Order placed successfully');
     } catch (err) {
-      setError(err.message || 'Unable to place your order. Please try again.');
+      const msg = err.message || 'Unable to place your order. Please try again.';
+      setError(msg);
+      showToast(msg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -519,7 +667,7 @@ export default function CheckoutPage() {
     } catch (err) {
       setOrder(phonepeOrder.order);
       setPhonepeOrder(null);
-      showToast(err.message || 'Order saved');
+      showToast(err.message || 'Could not confirm payment. Order saved as pending.', 'error');
     } finally {
       setPhonepeProcessing(false);
     }
@@ -641,7 +789,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1260px] px-4 sm:px-8 lg:px-10 pt-24 md:pt-28 pb-16">
+    <div className="mx-auto max-w-[1260px] px-4 sm:px-8 lg:px-10 pt-[108px] sm:pt-[118px] md:pt-[126px] pb-16">
       {/* Header & Progress Bar */}
       <div className="mb-7 pb-5 border-b border-surface-border flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
@@ -670,17 +818,14 @@ export default function CheckoutPage() {
         </div>
       </div>
 
-      {error && (
-        <div className="mb-6 px-4 py-3 rounded-xl bg-badge-sale/10 border border-badge-sale/20 text-badge-sale text-xs font-medium">
-          {error}
-        </div>
-      )}
-
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10">
         {/* LEFT COLUMN — Amazon / Flipkart Step Cards */}
         <div className="lg:col-span-7 space-y-5">
           {/* STEP 1: DELIVERY ADDRESS */}
-          <section className="rounded-[22px] border border-surface-border bg-white overflow-hidden">
+          <section
+            ref={step1Ref}
+            className="scroll-mt-[110px] rounded-[22px] border border-surface-border bg-white overflow-hidden"
+          >
             <div
               className={`px-5 sm:px-7 py-4 flex items-center justify-between gap-3 ${activeStep === 1 ? 'bg-forest text-white' : 'bg-[#f6f8f4] text-[#111311]'
                 }`}
@@ -807,6 +952,16 @@ export default function CheckoutPage() {
                   );
                 })}
 
+                {error && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-[#b94a3e]/10 border border-[#b94a3e]/25 text-[#9c372d] text-xs font-medium"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                )}
+
                 <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <button
                     type="button"
@@ -829,6 +984,15 @@ export default function CheckoutPage() {
               </div>
             ) : (
               <div className="p-5 sm:p-7 space-y-5">
+                {error && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-[#b94a3e]/10 border border-[#b94a3e]/25 text-[#9c372d] text-xs font-medium"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                )}
                 {savedAddresses.length > 0 && (
                   <div className="flex items-center justify-between pb-2 border-b border-[#eef1ec]">
                     <p className="text-xs font-semibold text-[#123123]">
@@ -839,6 +1003,8 @@ export default function CheckoutPage() {
                       onClick={() => {
                         setShowAddressForm(false);
                         setEditingAddressId('');
+                        setFieldErrors({});
+                        setError('');
                         const chosen =
                           savedAddresses.find((a) => a._id === selectedAddressId) ||
                           savedAddresses[0];
@@ -864,11 +1030,13 @@ export default function CheckoutPage() {
                       required
                       name="fullName"
                       autoComplete="name"
+                      aria-invalid={Boolean(fieldErrors.fullName)}
                       value={form.fullName}
                       onChange={handleChange}
                       placeholder="Full name"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#d6dcd4] bg-white text-[13.5px] text-[#111311] placeholder:text-[#969e95] focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition-colors"
+                      className={getInputClass(Boolean(fieldErrors.fullName), 'px-3.5')}
                     />
+                    <FieldError message={fieldErrors.fullName} />
                   </div>
                   <div>
                     <label
@@ -888,13 +1056,15 @@ export default function CheckoutPage() {
                         type="tel"
                         inputMode="numeric"
                         autoComplete="tel-national"
+                        aria-invalid={Boolean(fieldErrors.phone)}
                         maxLength={10}
                         value={form.phone}
                         onChange={handleChange}
                         placeholder="10-digit mobile number"
-                        className="w-full h-11 pl-[56px] pr-3.5 rounded-xl border border-[#d6dcd4] bg-white text-[13.5px] text-[#111311] placeholder:text-[#969e95] focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition-colors tabular-nums"
+                        className={getInputClass(Boolean(fieldErrors.phone), 'pl-[56px] pr-3.5 tabular-nums')}
                       />
                     </div>
+                    <FieldError message={fieldErrors.phone} />
                   </div>
                 </div>
 
@@ -915,11 +1085,12 @@ export default function CheckoutPage() {
                           name="postalCode"
                           inputMode="numeric"
                           autoComplete="postal-code"
+                          aria-invalid={Boolean(fieldErrors.postalCode)}
                           maxLength={6}
                           value={form.postalCode}
                           onChange={handleChange}
                           placeholder="6-digit pincode"
-                          className="w-full h-11 pl-3.5 pr-9 rounded-xl border border-[#d6dcd4] bg-white text-[13.5px] text-[#111311] placeholder:text-[#969e95] focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition-colors tabular-nums"
+                          className={getInputClass(Boolean(fieldErrors.postalCode), 'pl-3.5 pr-9 tabular-nums')}
                         />
                         {pinLoading && (
                           <Loader2 className="w-4 h-4 text-forest animate-spin absolute right-3 top-1/2 -translate-y-1/2" />
@@ -928,6 +1099,7 @@ export default function CheckoutPage() {
                           <CheckCircle2 className="w-4 h-4 text-forest absolute right-3 top-1/2 -translate-y-1/2" />
                         )}
                       </div>
+                      <FieldError message={fieldErrors.postalCode} />
                     </div>
 
                     <div>
@@ -942,11 +1114,13 @@ export default function CheckoutPage() {
                         required
                         name="city"
                         autoComplete="address-level2"
+                        aria-invalid={Boolean(fieldErrors.city)}
                         value={form.city}
                         onChange={handleChange}
                         placeholder="Auto-fills"
-                        className="w-full h-11 px-3.5 rounded-xl border border-[#d6dcd4] bg-white text-[13.5px] text-[#111311] placeholder:text-[#969e95] focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition-colors"
+                        className={getInputClass(Boolean(fieldErrors.city), 'px-3.5')}
                       />
+                      <FieldError message={fieldErrors.city} />
                     </div>
 
                     <div className="col-span-2 sm:col-span-1">
@@ -959,7 +1133,10 @@ export default function CheckoutPage() {
                       <CustomSelect
                         id="co-state"
                         value={form.state}
-                        onChange={(val) => setForm((prev) => ({ ...prev, state: val }))}
+                        onChange={(val) => {
+                          clearFieldError('state');
+                          setForm((prev) => ({ ...prev, state: val }));
+                        }}
                         options={
                           !INDIAN_STATES.includes(form.state) && form.state
                             ? [form.state, ...INDIAN_STATES]
@@ -969,12 +1146,19 @@ export default function CheckoutPage() {
                         align="right"
                         ariaLabel="Select state"
                       />
+                      <FieldError message={fieldErrors.state} />
                     </div>
                   </div>
 
                   {/* Live Pincode Detection & Area Chips */}
                   {pinError && (
-                    <p className="text-[11.5px] text-badge-sale font-medium">{pinError}</p>
+                    <p
+                      role="alert"
+                      className="flex items-center gap-1.5 text-[11.5px] text-[#b94a3e] font-medium"
+                    >
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      <span>{pinError}</span>
+                    </p>
                   )}
                   {pinMeta && !pinError && (
                     <div className="rounded-xl bg-[#f5f8f4] border border-[#dfe8dc] px-3.5 py-2.5 flex flex-col gap-2">
@@ -1032,11 +1216,13 @@ export default function CheckoutPage() {
                     required
                     name="address"
                     autoComplete="street-address"
+                    aria-invalid={Boolean(fieldErrors.address)}
                     value={form.address}
                     onChange={handleChange}
                     placeholder="House name / flat number, street"
-                    className="w-full h-11 px-3.5 rounded-xl border border-[#d6dcd4] bg-white text-[13.5px] text-[#111311] placeholder:text-[#969e95] focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition-colors"
+                    className={getInputClass(Boolean(fieldErrors.address), 'px-3.5')}
                   />
+                  <FieldError message={fieldErrors.address} />
                 </div>
 
                 {/* Row 4: Optional Locality & Email */}
@@ -1055,7 +1241,7 @@ export default function CheckoutPage() {
                       value={form.landmark}
                       onChange={handleChange}
                       placeholder="Near junction, school or mosque"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#d6dcd4] bg-white text-[13.5px] text-[#111311] placeholder:text-[#969e95] focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition-colors"
+                      className={getInputClass(false, 'px-3.5')}
                     />
                   </div>
                   <div>
@@ -1070,24 +1256,39 @@ export default function CheckoutPage() {
                       name="email"
                       type="email"
                       autoComplete="email"
+                      aria-invalid={Boolean(fieldErrors.email)}
                       value={form.email}
                       onChange={handleChange}
                       placeholder="Invoice copy (optional)"
-                      className="w-full h-11 px-3.5 rounded-xl border border-[#d6dcd4] bg-white text-[13.5px] text-[#111311] placeholder:text-[#969e95] focus:outline-none focus:border-forest focus:ring-2 focus:ring-forest/10 transition-colors"
+                      className={getInputClass(Boolean(fieldErrors.email), 'px-3.5')}
                     />
+                    <FieldError message={fieldErrors.email} />
                   </div>
                 </div>
 
-                {/* Default Address Checkbox */}
-                <label className="inline-flex items-center gap-2 text-xs text-[#3b443b] cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={makeDefaultAddr}
-                    onChange={(e) => setMakeDefaultAddr(e.target.checked)}
-                    className="rounded accent-[#123123]"
-                  />
-                  Make this my default delivery address
-                </label>
+                {/* Default Address Checkbox (signed-in address book only) */}
+                {isAuthenticated && (
+                  <label className="inline-flex items-center gap-2 text-xs text-[#3b443b] cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={makeDefaultAddr}
+                      onChange={(e) => setMakeDefaultAddr(e.target.checked)}
+                      className="rounded accent-[#123123]"
+                    />
+                    Make this my default delivery address
+                  </label>
+                )}
+
+                {/* Inline summary error right above the Save & Continue CTA */}
+                {error && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-[#b94a3e]/10 border border-[#b94a3e]/25 text-[#9c372d] text-xs font-medium"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                )}
 
                 {/* Row 5: Save As + Continue CTA */}
                 <div className="pt-2 border-t border-[#eef1ec] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1128,7 +1329,10 @@ export default function CheckoutPage() {
           </section>
 
           {/* STEP 2: PAYMENT METHOD */}
-          <section className="rounded-[22px] border border-surface-border bg-white overflow-hidden">
+          <section
+            ref={step2Ref}
+            className="scroll-mt-[110px] rounded-[22px] border border-surface-border bg-white overflow-hidden"
+          >
             <div
               className={`px-5 sm:px-7 py-4 flex items-center gap-3 ${activeStep === 2 ? 'bg-forest text-white' : 'bg-[#f6f8f4] text-[#555e55]'
                 }`}
@@ -1242,6 +1446,16 @@ export default function CheckoutPage() {
                   </button>
                 )}
 
+                {error && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-[#b94a3e]/10 border border-[#b94a3e]/25 text-[#9c372d] text-xs font-medium"
+                  >
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                )}
+
                 <div className="pt-2">
                   <button
                     type="button"
@@ -1271,7 +1485,7 @@ export default function CheckoutPage() {
 
         {/* RIGHT COLUMN — ORDER SUMMARY */}
         <aside className="lg:col-span-5">
-          <div className="rounded-[22px] bg-surface-card border border-surface-border p-5 sm:p-7 sticky top-24">
+          <div className="rounded-[22px] bg-surface-card border border-surface-border p-5 sm:p-7 lg:sticky lg:top-[104px]">
             <h2 className="font-serif text-[28px] leading-none text-[#111311] mb-5">
               Order summary
             </h2>
@@ -1306,7 +1520,10 @@ export default function CheckoutPage() {
                 <input
                   type="text"
                   value={promoInput}
-                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  onChange={(e) => {
+                    setPromoInput(e.target.value.toUpperCase());
+                    if (promoError) setPromoError('');
+                  }}
                   placeholder="Promo code (ICON15)"
                   className="flex-1 min-w-0 px-3.5 py-2 rounded-lg bg-white border border-surface-border text-xs font-medium uppercase tracking-wider focus:outline-none focus:border-forest"
                 />
@@ -1319,7 +1536,15 @@ export default function CheckoutPage() {
                   {promoLoading ? '...' : 'Apply'}
                 </button>
               </div>
-              {promoError && <p className="mt-1.5 text-[11px] text-badge-sale">{promoError}</p>}
+              {promoError && (
+                <p
+                  role="alert"
+                  className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-[#b94a3e]"
+                >
+                  <AlertCircle className="w-3 h-3 shrink-0" />
+                  <span>{promoError}</span>
+                </p>
+              )}
               {appliedPromo && (
                 <div className="mt-1.5 flex items-center justify-between text-[11px] text-forest font-medium">
                   <span>

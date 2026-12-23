@@ -172,6 +172,8 @@ export default function AdminOrdersPage() {
           phonepeEnabled: setRes.data.payments.phonepeEnabled !== false,
         });
       }
+    } catch (err) {
+      flash(err.message || 'Could not load orders', 'error');
     } finally {
       setLoading(false);
     }
@@ -946,21 +948,31 @@ export default function AdminOrdersPage() {
               )}
             </div>
 
-            <div className="px-6 py-4 border-t border-[#eef1ec] bg-[#fafbf9] flex items-center justify-end gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setActiveOrder(null)}
-                className="px-5 py-2 rounded-full border border-[#d6ddd4] text-xs font-medium"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="px-6 py-2 rounded-full bg-[#123123] hover:bg-[#1b4733] text-white text-xs font-medium disabled:opacity-60"
-              >
-                {saving ? 'Saving...' : 'Save Update'}
-              </button>
+            <div className="px-6 py-4 border-t border-[#eef1ec] bg-[#fafbf9] space-y-2.5 shrink-0">
+              {error && (
+                <p
+                  role="alert"
+                  className="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"
+                >
+                  {error}
+                </p>
+              )}
+              <div className="flex items-center justify-end gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveOrder(null)}
+                  className="px-5 py-2 rounded-full border border-[#d6ddd4] text-xs font-medium"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="px-6 py-2 rounded-full bg-[#123123] hover:bg-[#1b4733] text-white text-xs font-medium disabled:opacity-60"
+                >
+                  {saving ? 'Saving...' : 'Save Update'}
+                </button>
+              </div>
             </div>
           </form>
         </div>

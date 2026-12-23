@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react';
 import {
+  AlertCircle,
   CheckCircle2,
   ExternalLink,
   Instagram,
@@ -1048,10 +1049,23 @@ export default function ProductCommunitySection({
                 )}
               </div>
 
+              {formMsg.text && formMsg.type === 'err' && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-[#b94a3e]/10 border border-[#b94a3e]/25 text-[#9c372d] text-xs font-medium"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{formMsg.text}</span>
+                </div>
+              )}
+
               <div className="flex justify-end gap-2.5 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowForm(false)}
+                  onClick={() => {
+                    setShowForm(false);
+                    setFormMsg({ type: '', text: '' });
+                  }}
                   className="px-5 py-2.5 rounded-full border border-[#d6ddd4] bg-white text-xs font-medium"
                 >
                   Cancel
