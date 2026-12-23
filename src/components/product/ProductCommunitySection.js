@@ -356,7 +356,7 @@ export default function ProductCommunitySection({
                 const thumbUrl =
                   item.thumbnail ||
                   (isVideo ? previewInfo?.thumbnail : item.url) ||
-                  '/images/cases/hero-duo.svg';
+                  '/uploads/brand-showcase.webp';
                 const isOpenInModal = activeMedia?._id === item._id;
 
                 return (

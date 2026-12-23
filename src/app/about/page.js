@@ -79,7 +79,7 @@ export default function AboutPage() {
 
           <div className="relative min-h-[340px] lg:min-h-[480px]">
             <img
-              src="/images/cases/hero-duo.svg"
+              src="/uploads/brand-showcase.webp"
               alt="Icon crafted mobile cases"
               className="w-full h-full object-cover"
             />

@@ -5,20 +5,17 @@ import { Upload, Grid } from 'lucide-react';
 import { uploadAdminImage } from '@/lib/adminApi';
 
 const BUILTIN_ASSETS = [
-  { label: 'Atelier Sage', url: '/images/cases/case-atelier-sage.svg' },
-  { label: 'Forest Ombre', url: '/images/cases/case-forest-ombre.svg' },
-  { label: 'Frosted Mint', url: '/images/cases/case-frosted-mint.svg' },
-  { label: 'Glacier Slate', url: '/images/cases/case-glacier-slate.svg' },
-  { label: 'Sandstone Cream', url: '/images/cases/case-sandstone-cream.svg' },
-  { label: 'Obsidian Aramid', url: '/images/cases/case-obsidian-aramid.svg' },
-  { label: 'Espresso Saddle', url: '/images/cases/case-espresso-saddle.svg' },
-  { label: 'Botanical Bio', url: '/images/cases/case-botanical-bio.svg' },
-  { label: 'Hero Case Left', url: '/images/cases/hero-case-left.svg' },
-  { label: 'Hero Duo', url: '/images/cases/hero-duo.svg' },
-  { label: 'Col Leather', url: '/images/cases/col-leather.svg' },
-  { label: 'Col MagSafe', url: '/images/cases/col-magsafe.svg' },
-  { label: 'Col Armor', url: '/images/cases/col-armor.svg' },
-  { label: 'Palm Macro', url: '/images/hero-right.jpg' },
+  { label: 'Brand Trio', url: '/uploads/brand-showcase.webp' },
+  { label: 'Sage Leather', url: '/uploads/hero-sage-leather.webp' },
+  { label: 'Tech Flatlay', url: '/uploads/hero-tech-flatlay.webp' },
+  { label: 'MagSafe Wide', url: '/uploads/hero-magsafe-wide.webp' },
+  { label: 'Leather Duo', url: '/uploads/hero-leather-duo.webp' },
+  { label: 'Aramid Macro', url: '/uploads/hero-aramid-macro.webp' },
+  { label: 'Accessories Ad', url: '/uploads/ad-accessories.webp' },
+  { label: 'Col MagSafe', url: '/uploads/col-magsafe.webp' },
+  { label: 'Col Clear Bio', url: '/uploads/col-clear-bio.webp' },
+  { label: 'Sage in Hand', url: '/uploads/f8f97e0a.webp' },
+  { label: 'Aramid Flatlay', url: '/uploads/113d0fd8.webp' },
 ];
 
 export default function ImageField({ label = 'Image', value, onChange }) {

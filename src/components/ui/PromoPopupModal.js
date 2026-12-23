@@ -24,7 +24,7 @@ function extractSlides(data, isPreview) {
       subtitle:
         data.subtitle ||
         'Hand-finished Italian leather and N52 MagSafe protection engineered for flagship devices.',
-      image: data.image || '/uploads/f8f97e0a.webp',
+      image: data.image || '/uploads/brand-showcase.webp',
       ctaLabel: data.ctaLabel || 'Explore Cases',
       ctaHref: data.ctaHref || '/shop',
       isActive: true,
@@ -221,7 +221,7 @@ export default function PromoPopupModal({
         <div className="sm:col-span-6 relative bg-[#0c2118] aspect-[16/10] sm:aspect-auto sm:h-full overflow-hidden">
           <img
             key={`${activeSlide.id || safeIndex}-${activeSlide.image}`}
-            src={activeSlide.image || '/uploads/f8f97e0a.webp'}
+            src={activeSlide.image || '/uploads/brand-showcase.webp'}
             alt={activeSlide.title || 'Featured campaign'}
             className="w-full h-full object-cover object-center animate-popup-img"
           />

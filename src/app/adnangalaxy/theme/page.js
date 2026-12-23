@@ -310,7 +310,7 @@ export default function AdminThemePage() {
                     Sale
                   </span>
                   <div className="h-12 flex items-center justify-center my-2">
-                    <img src="/images/cases/case-atelier-sage.svg" alt="" className="h-full object-contain" />
+                    <img src="/uploads/hero-sage-leather.webp" alt="" className="h-full w-full object-cover rounded" />
                   </div>
                   <p className="text-[10.5px] font-medium">Atelier Leather</p>
                   <p className="text-[10px] text-[#555]">₹2,499</p>
@@ -324,7 +324,7 @@ export default function AdminThemePage() {
                     Best Sellers
                   </span>
                   <div className="h-12 flex items-center justify-center my-2">
-                    <img src="/images/cases/case-frosted-mint.svg" alt="" className="h-full object-contain" />
+                    <img src="/uploads/col-clear-bio.webp" alt="" className="h-full w-full object-cover rounded" />
                   </div>
                   <p className="text-[10.5px] font-medium">Frosted Mint</p>
                   <p className="text-[10px] text-[#555]">₹1,599</p>

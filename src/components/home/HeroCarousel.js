@@ -14,8 +14,9 @@ const DEFAULT_SLIDES = [
     headlineBottomItalic: 'everyday carry.',
     ctaLabel: 'Shop Now',
     ctaHref: '/shop',
-    leftImage: '/images/cases/hero-case-left.svg',
-    rightImage: '/images/hero-right.jpg',
+    leftImage: '/uploads/hero-sage-leather.webp',
+    rightImage: '/uploads/hero-tech-flatlay.webp',
+    image: '/uploads/brand-showcase.webp',
   },
 ];
 

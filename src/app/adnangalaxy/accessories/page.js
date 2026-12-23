@@ -208,7 +208,7 @@ export default function AdminAccessoriesPage() {
         price: Number(form.price),
         compareAtPrice: form.compareAtPrice === '' ? null : Number(form.compareAtPrice),
         badge: form.badge || null,
-        image: form.gallery[0] || form.variants[0]?.gallery?.[0] || '/images/accessories/smart-watch.svg',
+        image: form.gallery[0] || form.variants[0]?.gallery?.[0] || '/uploads/ad-accessories.webp',
         gallery: form.gallery,
         deviceImages: cleanDeviceImages,
         variants: form.variants.map((v) => {

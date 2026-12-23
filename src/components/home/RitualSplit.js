@@ -9,7 +9,7 @@ export default function RitualSplit() {
           {/* Image Half */}
           <div className="relative h-[220px] sm:h-[320px] lg:h-auto lg:min-h-[480px] overflow-hidden">
             <img
-              src="/images/cases/hero-duo.svg"
+              src="/uploads/brand-showcase.webp"
               alt="Icon luxury mobile case collection"
               className="w-full h-full object-cover object-center"
             />

@@ -256,7 +256,7 @@ export default function AdminReviewsMediaPage() {
             const isVideo = item.type === 'video';
             const parsed = isVideo ? parseVideoEmbed(item.streamUrl || item.url) : null;
             const thumb =
-              item.thumbnail || (isVideo ? parsed?.thumbnail : item.url) || '/images/cases/hero-duo.svg';
+              item.thumbnail || (isVideo ? parsed?.thumbnail : item.url) || '/uploads/brand-showcase.webp';
             return (
               <div
                 key={item._id}

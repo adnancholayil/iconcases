@@ -179,7 +179,7 @@ export default function ProductEverydayCarry({ productSlug }) {
             const thumb =
               m.thumbnail ||
               (m.type === 'video' ? parsed?.thumbnail : m.url) ||
-              '/images/cases/hero-duo.svg';
+              '/uploads/brand-showcase.webp';
             return (
               <div
                 key={m._id}

@@ -278,7 +278,7 @@ export default function AdminProductsPage() {
       const mainImage =
         form.gallery[0] ||
         cleanVariants[0]?.image ||
-        '/images/cases/case-atelier-sage.svg';
+        '/uploads/hero-sage-leather.webp';
       const finalGallery =
         form.gallery.length > 0
           ? form.gallery

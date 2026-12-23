@@ -11,7 +11,7 @@ const EMPTY_CAT = {
   slug: '',
   eyebrow: 'COLLECTION',
   description: '',
-  image: '/images/cases/col-magsafe.svg',
+  image: '/uploads/col-magsafe.webp',
   featured: true,
   order: 1,
 };
