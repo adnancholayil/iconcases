@@ -23,6 +23,7 @@ import {
 import { adminFetch, getAdminToken, setAdminToken } from '@/lib/adminApi';
 import { ShellSkeleton } from '@/components/admin/AdminSkeleton';
 import AdminAlerts from '@/components/admin/AdminAlerts';
+import AdminInstallButton from '@/components/admin/AdminPwaControls';
 
 // In-memory cache so switching admin sidebar pages is instant (0ms spinner)
 let cachedAuthToken = '';
@@ -148,6 +149,7 @@ export default function AdminShell({ title, subtitle, actions, children }) {
         </nav>
 
         <div className="p-4 border-t border-white/10 space-y-2.5">
+          <AdminInstallButton variant="sidebar" />
           <Link
             href="/"
             target="_blank"
@@ -216,7 +218,8 @@ export default function AdminShell({ title, subtitle, actions, children }) {
                 );
               })}
             </nav>
-            <div className="p-4 border-t border-white/10">
+            <div className="p-4 border-t border-white/10 space-y-2.5">
+              <AdminInstallButton variant="sidebar" />
               <button
                 type="button"
                 onClick={handleLogout}
@@ -253,6 +256,9 @@ export default function AdminShell({ title, subtitle, actions, children }) {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <span className="lg:hidden">
+              <AdminInstallButton variant="header" />
+            </span>
             <AdminAlerts />
             {actions}
           </div>
