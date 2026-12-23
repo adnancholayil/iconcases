@@ -76,8 +76,13 @@ function TrackOrderContent() {
   const [phoneInput, setPhoneInput] = useState('');
 
   useEffect(() => {
-    const saved = getCustomerPhone();
-    if (saved) setPhoneInput((prev) => prev || saved);
+    const applySaved = () => {
+      const saved = getCustomerPhone();
+      if (saved) setPhoneInput((prev) => prev || saved);
+    };
+    applySaved();
+    window.addEventListener('icon:phone-change', applySaved);
+    return () => window.removeEventListener('icon:phone-change', applySaved);
   }, []);
   const [matchedOrders, setMatchedOrders] = useState([]);
   const [order, setOrder] = useState(null);

@@ -155,10 +155,15 @@ export default function CheckoutPage() {
 
   // Pre-fill saved customer mobile number from browser storage (no OTP required)
   useEffect(() => {
-    const savedPhone = getCustomerPhone();
-    if (savedPhone) {
-      setForm((prev) => ({ ...prev, phone: prev.phone || savedPhone }));
-    }
+    const applySaved = () => {
+      const savedPhone = getCustomerPhone();
+      if (savedPhone) {
+        setForm((prev) => ({ ...prev, phone: prev.phone || savedPhone }));
+      }
+    };
+    applySaved();
+    window.addEventListener('icon:phone-change', applySaved);
+    return () => window.removeEventListener('icon:phone-change', applySaved);
   }, []);
 
   const [submitting, setSubmitting] = useState(false);

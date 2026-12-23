@@ -73,7 +73,7 @@ export default function ProductDetailClient({
   socialMedia = [],
 }) {
   const router = useRouter();
-  const { addToCart, showToast } = useCart();
+  const { addToCart, showToast, requireCustomerPhone } = useCart();
 
   const variants = Array.isArray(product.variants)
     ? product.variants.filter((v) => v && v.image)
@@ -249,9 +249,17 @@ export default function ProductDetailClient({
   }, [selectedVariantIdx]);
 
   const toggleFavorite = () => {
-    const { saved } = toggleFavoriteSlug(product.slug);
-    setIsFavorite(saved);
-    showToast(saved ? 'Saved to wishlist' : 'Removed from wishlist');
+    if (isFavorite) {
+      const { saved } = toggleFavoriteSlug(product.slug);
+      setIsFavorite(saved);
+      showToast('Removed from wishlist');
+      return;
+    }
+    requireCustomerPhone(() => {
+      const { saved } = toggleFavoriteSlug(product.slug);
+      setIsFavorite(saved);
+      showToast('Saved to wishlist');
+    }, 'favorite');
   };
 
   const handleShare = async () => {

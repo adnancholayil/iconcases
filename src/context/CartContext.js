@@ -16,6 +16,7 @@ import {
   removeCartItemById,
   updateCartItemQty,
 } from '@/lib/api';
+import { getCustomerPhone, setCustomerPhone } from '@/lib/storage';
 import { useAuth } from './AuthContext';
 
 const emptyCart = {
@@ -37,7 +38,9 @@ export function CartProvider({ children }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMutating, setIsMutating] = useState(false);
   const [toast, setToast] = useState(null);
+  const [phonePrompt, setPhonePrompt] = useState(null); // { reason: 'bag'|'buy'|'favorite' }
   const pendingActionRef = useRef(null);
+  const pendingCallbackRef = useRef(null);
 
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type, id: Date.now() });
@@ -91,6 +94,66 @@ export function CartProvider({ children }) {
     })();
   }, [isAuthenticated, router, showToast]);
 
+  const executeAddToCart = useCallback(
+    async (
+      productId,
+      quantity = 1,
+      openDrawer = true,
+      options = {},
+      redirectToCheckout = false
+    ) => {
+      setIsMutating(true);
+      try {
+        const res = await addCartItem(productId, quantity, options);
+        setCart(res.data);
+        if (redirectToCheckout) {
+          router.push('/checkout');
+        } else {
+          showToast('Added to your bag');
+          if (openDrawer) setIsOpen(true);
+        }
+        return true;
+      } catch (error) {
+        showToast(error.message || 'Could not add item to bag', 'error');
+        return false;
+      } finally {
+        setIsMutating(false);
+      }
+    },
+    [router, showToast]
+  );
+
+  const requireCustomerPhone = useCallback((callback, reason = 'favorite') => {
+    if (getCustomerPhone()) {
+      callback?.();
+      return true;
+    }
+    pendingCallbackRef.current = callback;
+    setPhonePrompt({ reason });
+    return false;
+  }, []);
+
+  const submitCustomerPhone = useCallback(
+    async (rawPhone) => {
+      const saved = setCustomerPhone(rawPhone);
+      if (!saved) return false;
+      setPhonePrompt(null);
+
+      const cb = pendingCallbackRef.current;
+      pendingCallbackRef.current = null;
+      if (cb) {
+        await cb(saved);
+      }
+      return true;
+    },
+    []
+  );
+
+  const cancelCustomerPhone = useCallback(() => {
+    pendingCallbackRef.current = null;
+    setPhonePrompt(null);
+  }, []);
+
   const addToCart = async (
     productId,
     quantity = 1,
@@ -98,21 +161,13 @@ export function CartProvider({ children }) {
     options = {},
     redirectToCheckout = false
   ) => {
-    setIsMutating(true);
-    try {
-      const res = await addCartItem(productId, quantity, options);
-      setCart(res.data);
-      if (!redirectToCheckout) {
-        showToast('Added to your bag');
-        if (openDrawer) setIsOpen(true);
-      }
-      return true;
-    } catch (error) {
-      showToast(error.message || 'Could not add item to bag', 'error');
+    if (!getCustomerPhone()) {
+      pendingCallbackRef.current = () =>
+        executeAddToCart(productId, quantity, openDrawer, options, redirectToCheckout);
+      setPhonePrompt({ reason: redirectToCheckout ? 'buy' : 'bag' });
       return false;
-    } finally {
-      setIsMutating(false);
     }
+    return executeAddToCart(productId, quantity, openDrawer, options, redirectToCheckout);
   };
 
   const updateQuantity = async (productId, quantity, variant = {}) => {
@@ -167,6 +222,10 @@ export function CartProvider({ children }) {
         clearCart,
         showToast,
         dismissToast: () => setToast(null),
+        phonePrompt,
+        requireCustomerPhone,
+        submitCustomerPhone,
+        cancelCustomerPhone,
       }}
     >
       {children}
