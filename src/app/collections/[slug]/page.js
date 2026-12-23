@@ -2,12 +2,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import CollectionProductsClient from '@/components/shop/CollectionProductsClient';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+import { API_URL, BRAND_NAME, SITE_URL, absoluteUrl } from '@/lib/seo';
 
 async function getCollection(slug) {
   try {
-    const res = await fetch(`${API_URL}/collections/${slug}`, { cache: 'no-store' });
+    const res = await fetch(`${API_URL}/collections/${slug}`, { next: { revalidate: 60 } });
     if (!res.ok) return null;
     return res.json();
   } catch {
@@ -18,10 +17,33 @@ async function getCollection(slug) {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const payload = await getCollection(slug);
-  if (!payload?.data?.collection) return { title: 'Collection — Icon' };
+  if (!payload?.data?.collection) {
+    return { title: 'Collection Not Found', robots: { index: false, follow: false } };
+  }
+
+  const col = payload.data.collection;
+  const canonicalPath = `/collections/${col.slug}`;
+  const ogImg = col.image ? absoluteUrl(col.image) : absoluteUrl('/icons/og-default.png');
+
   return {
-    title: `${payload.data.collection.name} — Icon`,
-    description: payload.data.collection.description,
+    title: `${col.name} Collection`,
+    description: col.description,
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      type: 'website',
+      locale: 'en_IN',
+      url: absoluteUrl(canonicalPath),
+      siteName: BRAND_NAME,
+      title: `${col.name} Collection | ${BRAND_NAME}`,
+      description: col.description,
+      images: [{ url: ogImg, alt: col.name }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${col.name} Collection | ${BRAND_NAME}`,
+      description: col.description,
+      images: [ogImg],
+    },
   };
 }
 
@@ -35,8 +57,27 @@ export default async function CollectionPage({ params }) {
 
   const { collection, products } = payload.data;
 
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Mobile Cases', item: absoluteUrl('/shop') },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: collection.name,
+        item: absoluteUrl(`/collections/${collection.slug}`),
+      },
+    ],
+  };
+
   return (
     <div className="pt-20 md:pt-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       {/* Collection Hero Banner */}
       <section className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12 mt-4">
         <div className="relative rounded-[24px] overflow-hidden min-h-[280px] md:min-h-[360px] flex items-end bg-forest">

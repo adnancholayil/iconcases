@@ -1,9 +1,27 @@
 import Link from 'next/link';
 import { ChevronRight, Feather, Layers, Magnet, ShieldCheck } from 'lucide-react';
+import { BRAND_NAME, DEFAULT_OG_IMAGE, SITE_URL, absoluteUrl } from '@/lib/seo';
 
 export const metadata = {
-  title: 'Materials & Craft — Icon',
-  description: 'Learn how Icon engineers precision mobile cases using Italian leather, aramid fiber, and MagSafe technology.',
+  title: 'Materials & Craft',
+  description:
+    'Discover how Icon engineers precision mobile cases using full-grain Italian leather, 600D aramid fiber, and N52 MagSafe magnetic arrays.',
+  alternates: { canonical: '/about' },
+  openGraph: {
+    type: 'website',
+    locale: 'en_IN',
+    url: absoluteUrl('/about'),
+    siteName: BRAND_NAME,
+    title: `Materials & Craft | ${BRAND_NAME}`,
+    description:
+      'Italian leather, woven 600D aramid fiber, and N52 MagSafe protection engineered for everyday carry.',
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: 'Icon Materials & Craft' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `Materials & Craft | ${BRAND_NAME}`,
+    images: [DEFAULT_OG_IMAGE],
+  },
 };
 
 const STANDARDS = [
