@@ -4,6 +4,7 @@ import FormulationsSection from '@/components/home/FormulationsSection';
 import BenefitsStrip from '@/components/home/BenefitsStrip';
 import RitualSplit from '@/components/home/RitualSplit';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
+import RecentlyViewed from '@/components/product/RecentlyViewed';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
@@ -40,6 +41,7 @@ export default async function HomePage() {
       <BenefitsStrip />
       <RitualSplit />
       <TestimonialsSection />
+      <RecentlyViewed />
     </>
   );
 }

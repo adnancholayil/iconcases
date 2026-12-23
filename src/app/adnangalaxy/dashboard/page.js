@@ -164,7 +164,7 @@ export default function AdminDashboardPage() {
             <div className="bg-[#123123] text-white rounded-2xl p-5 flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[11px] uppercase tracking-[0.12em] text-[#e7f991] font-semibold">
-                  Net Profit
+                  {stats?.hasMixedProfitEstimate ? 'Est. Net Profit' : 'Actual Net Profit'}
                 </p>
                 <p className="font-serif text-[34px] leading-tight text-white mt-1 tabular-nums">
                   {formatPrice(stats?.netProfit || 0)}
@@ -173,6 +173,14 @@ export default function AdminDashboardPage() {
                   {stats?.profitMarginPct ?? 0}% margin · Cost{' '}
                   {formatPrice(stats?.totalCost || 0)}
                 </p>
+                {(stats?.productsMissingCostCount || 0) > 0 && (
+                  <Link
+                    href="/adnangalaxy/products"
+                    className="inline-block mt-1.5 text-[10.5px] text-[#e7f991] underline underline-offset-2"
+                  >
+                    Add cost on {stats.productsMissingCostCount} product(s) for exact profit
+                  </Link>
+                )}
               </div>
               <div className="w-10 h-10 rounded-xl bg-[#e7f991] text-[#123123] flex items-center justify-center shrink-0">
                 <TrendingUp className="w-4.5 h-4.5" />

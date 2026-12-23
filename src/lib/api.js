@@ -1,22 +1,37 @@
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
-const SESSION_KEY = 'covera_session_id';
-const TOKEN_KEY = 'covera_token';
+const SESSION_KEY = 'icon_session_id';
+const LEGACY_SESSION_KEY = 'covera_session_id';
+const TOKEN_KEY = 'icon_token';
+const LEGACY_TOKEN_KEY = 'covera_token';
 
 export function getSessionId() {
   if (typeof window === 'undefined') return '';
   let sessionId = window.localStorage.getItem(SESSION_KEY);
   if (!sessionId) {
-    sessionId = `wln_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-    window.localStorage.setItem(SESSION_KEY, sessionId);
+    const legacy = window.localStorage.getItem(LEGACY_SESSION_KEY);
+    if (legacy) {
+      sessionId = legacy;
+      window.localStorage.setItem(SESSION_KEY, sessionId);
+    } else {
+      sessionId = `icn_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      window.localStorage.setItem(SESSION_KEY, sessionId);
+    }
   }
   return sessionId;
 }
 
 export function getStoredToken() {
   if (typeof window === 'undefined') return '';
-  return window.localStorage.getItem(TOKEN_KEY) || '';
+  const current = window.localStorage.getItem(TOKEN_KEY);
+  if (current) return current;
+  const legacy = window.localStorage.getItem(LEGACY_TOKEN_KEY);
+  if (legacy) {
+    window.localStorage.setItem(TOKEN_KEY, legacy);
+    return legacy;
+  }
+  return '';
 }
 
 export function setStoredToken(token) {
@@ -25,6 +40,7 @@ export function setStoredToken(token) {
     window.localStorage.setItem(TOKEN_KEY, token);
   } else {
     window.localStorage.removeItem(TOKEN_KEY);
+    window.localStorage.removeItem(LEGACY_TOKEN_KEY);
   }
 }
 
@@ -86,6 +102,15 @@ export const fetchProducts = (params = {}) => {
 };
 
 export const fetchProductBySlug = (slug) => apiRequest(`/products/${slug}`);
+
+export const fetchSupportedDevices = (productType = 'case') =>
+  apiRequest(`/products/devices${productType ? `?productType=${encodeURIComponent(productType)}` : ''}`);
+
+export const fetchProductsBySlugs = (slugs = []) => {
+  const clean = [...new Set((slugs || []).filter(Boolean))];
+  if (clean.length === 0) return Promise.resolve({ success: true, data: [] });
+  return apiRequest(`/products?slugs=${encodeURIComponent(clean.join(','))}`);
+};
 
 // Collection endpoints
 export const fetchCollections = (featured = false) =>
@@ -180,8 +205,20 @@ export const deleteAddress = (id) =>
 export const placeOrder = (orderData) =>
   apiRequest('/orders', { method: 'POST', body: orderData });
 
-export const confirmOrderPayment = (orderNumber, payload) =>
-  apiRequest(`/orders/${encodeURIComponent(orderNumber)}/confirm-payment`, {
+export const verifyOrderPayment = (orderNumber, phone = '') =>
+  apiRequest(`/orders/${encodeURIComponent(orderNumber)}/verify-payment`, {
+    method: 'POST',
+    body: { phone },
+  });
+
+export const submitCancelRequest = (orderNumber, payload) =>
+  apiRequest(`/orders/${encodeURIComponent(orderNumber)}/cancel-request`, {
+    method: 'POST',
+    body: payload,
+  });
+
+export const submitReturnRequest = (orderNumber, payload) =>
+  apiRequest(`/orders/${encodeURIComponent(orderNumber)}/return-request`, {
     method: 'POST',
     body: payload,
   });

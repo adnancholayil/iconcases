@@ -6,6 +6,7 @@ import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/layout/CartDrawer';
 import Toast from '@/components/ui/Toast';
 import PromoPopupModal from '@/components/ui/PromoPopupModal';
+import WhatsAppFloat from '@/components/ui/WhatsAppFloat';
 
 export default function StorefrontShell({ children, config }) {
   const pathname = usePathname();
@@ -29,6 +30,10 @@ export default function StorefrontShell({ children, config }) {
       <Footer config={config} />
       <CartDrawer />
       <PromoPopupModal initialPopup={config?.promoPopup || null} />
+      <WhatsAppFloat
+        whatsappNumber={config?.business?.whatsappNumber || ''}
+        brandName={config?.brandName || 'Icon'}
+      />
       <Toast />
     </>
   );

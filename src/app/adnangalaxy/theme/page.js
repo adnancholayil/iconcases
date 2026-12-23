@@ -87,9 +87,17 @@ const COLOR_FIELDS = [
 export default function AdminThemePage() {
   const [brandName, setBrandName] = useState('icon');
   const [newsletterHeadline, setNewsletterHeadline] = useState(
-    'Subscribe to get 15% off your first case'
+    'Join the Icon dispatch for new releases and studio updates'
   );
   const [freeShippingThreshold, setFreeShippingThreshold] = useState(1999);
+  const [business, setBusiness] = useState({
+    contactEmail: '',
+    whatsappNumber: '',
+    instagramUrl: '',
+    businessAddress: '',
+    returnWindowDays: 7,
+    lowStockThreshold: 10,
+  });
   const [theme, setTheme] = useState(PRESETS[0].theme);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
@@ -101,6 +109,7 @@ export default function AdminThemePage() {
       if (d.brandName) setBrandName(d.brandName);
       if (d.newsletterHeadline) setNewsletterHeadline(d.newsletterHeadline);
       if (d.freeShippingThreshold !== undefined) setFreeShippingThreshold(d.freeShippingThreshold);
+      if (d.business) setBusiness((prev) => ({ ...prev, ...d.business }));
       if (d.theme) setTheme((prev) => ({ ...prev, ...d.theme }));
     });
   }, []);
@@ -111,9 +120,9 @@ export default function AdminThemePage() {
     try {
       await adminFetch('/settings', {
         method: 'PATCH',
-        body: { brandName, newsletterHeadline, freeShippingThreshold, theme },
+        body: { brandName, newsletterHeadline, freeShippingThreshold, business, theme },
       });
-      setNotice('Color theme saved! Refresh any storefront tab to see the updated palette.');
+      setNotice('Theme & business settings saved! Refresh any storefront tab to see updates.');
     } finally {
       setSaving(false);
     }
@@ -257,6 +266,82 @@ export default function AdminThemePage() {
                 onChange={(e) => setNewsletterHeadline(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-[#d6ddd4] text-sm"
               />
+            </div>
+          </div>
+
+          {/* Business Contact, WhatsApp, Policies & Alert Thresholds */}
+          <div className="bg-white rounded-2xl border border-[#e3e8e1] p-5 space-y-4">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.16em] text-[#6d766c] font-semibold">
+                Business Contact &amp; Store Rules
+              </p>
+              <p className="text-[11.5px] text-[#6d766c] mt-0.5">
+                Used for the floating WhatsApp help button, footer links, Contact page, returns policy, and low-stock alerts.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+              <label className="space-y-1">
+                <span className="font-medium text-[#3b433b]">WhatsApp Number (with country code)</span>
+                <input
+                  type="text"
+                  value={business.whatsappNumber || ''}
+                  onChange={(e) => setBusiness({ ...business, whatsappNumber: e.target.value })}
+                  placeholder="e.g. 919876543210"
+                  className="w-full px-3 py-2 rounded-lg border border-[#d6ddd4] focus:outline-none focus:border-forest"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="font-medium text-[#3b433b]">Support Email</span>
+                <input
+                  type="email"
+                  value={business.contactEmail || ''}
+                  onChange={(e) => setBusiness({ ...business, contactEmail: e.target.value })}
+                  placeholder="support@yourdomain.com"
+                  className="w-full px-3 py-2 rounded-lg border border-[#d6ddd4] focus:outline-none focus:border-forest"
+                />
+              </label>
+              <label className="space-y-1 sm:col-span-2">
+                <span className="font-medium text-[#3b433b]">Instagram Profile URL</span>
+                <input
+                  type="url"
+                  value={business.instagramUrl || ''}
+                  onChange={(e) => setBusiness({ ...business, instagramUrl: e.target.value })}
+                  placeholder="https://instagram.com/yourhandle"
+                  className="w-full px-3 py-2 rounded-lg border border-[#d6ddd4] focus:outline-none focus:border-forest"
+                />
+              </label>
+              <label className="space-y-1 sm:col-span-2">
+                <span className="font-medium text-[#3b433b]">Business / Studio Address</span>
+                <input
+                  type="text"
+                  value={business.businessAddress || ''}
+                  onChange={(e) => setBusiness({ ...business, businessAddress: e.target.value })}
+                  placeholder="City, State, India"
+                  className="w-full px-3 py-2 rounded-lg border border-[#d6ddd4] focus:outline-none focus:border-forest"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="font-medium text-[#3b433b]">Return Window (Days)</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={60}
+                  value={business.returnWindowDays ?? 7}
+                  onChange={(e) => setBusiness({ ...business, returnWindowDays: Number(e.target.value) })}
+                  className="w-full px-3 py-2 rounded-lg border border-[#d6ddd4] focus:outline-none focus:border-forest"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="font-medium text-[#3b433b]">Low-Stock Alert Threshold</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={500}
+                  value={business.lowStockThreshold ?? 10}
+                  onChange={(e) => setBusiness({ ...business, lowStockThreshold: Number(e.target.value) })}
+                  className="w-full px-3 py-2 rounded-lg border border-[#d6ddd4] focus:outline-none focus:border-forest"
+                />
+              </label>
             </div>
           </div>
         </div>

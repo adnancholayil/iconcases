@@ -371,7 +371,7 @@ export default function AdminOffersPage() {
             onChange={(e) =>
               setSettings({ ...settings, announcementText: e.target.value })
             }
-            placeholder="Use code ICON15 for 15% off your first mobile case."
+            placeholder="Complimentary express shipping across India on orders above ₹1,999."
             className="flex-1 px-4 py-2.5 rounded-xl border border-[#d6ddd4] text-sm focus:outline-none focus:border-[#123123]"
           />
           <button

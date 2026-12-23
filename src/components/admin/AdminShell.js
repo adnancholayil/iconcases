@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { adminFetch, getAdminToken, setAdminToken } from '@/lib/adminApi';
 import { ShellSkeleton } from '@/components/admin/AdminSkeleton';
+import AdminAlerts from '@/components/admin/AdminAlerts';
 
 // In-memory cache so switching admin sidebar pages is instant (0ms spinner)
 let cachedAuthToken = '';
@@ -251,7 +252,10 @@ export default function AdminShell({ title, subtitle, actions, children }) {
             </div>
           </div>
 
-          {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+          <div className="flex items-center gap-2 shrink-0">
+            <AdminAlerts />
+            {actions}
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-7 max-w-[1400px] w-full mx-auto">

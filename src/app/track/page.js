@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { trackOrder, trackOrdersByPhone } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
+import OrderRequestBox from '@/components/order/OrderRequestBox';
 
 const STEPS = [
   { key: 'Confirmed', label: 'Confirmed', icon: Check },
@@ -686,6 +687,12 @@ function TrackOrderContent() {
                   {order.shippingAddress?.phone}
                 </p>
               </div>
+
+              <OrderRequestBox
+                order={order}
+                phone={phoneInput}
+                onOrderUpdated={(updated) => setOrder(updated)}
+              />
             </div>
           </div>
         </div>

@@ -6,7 +6,7 @@ export default function robots() {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/cart', '/checkout', '/account'],
+        disallow: ['/api/', '/cart', '/checkout', '/account', '/wishlist'],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

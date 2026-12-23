@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
-import { fetchProducts } from '@/lib/api';
+import { Search, SlidersHorizontal, Smartphone, X } from 'lucide-react';
+import { fetchProducts, fetchSupportedDevices } from '@/lib/api';
 import ProductCard from '@/components/ui/ProductCard';
 import Pagination from '@/components/ui/Pagination';
 import CustomSelect from '@/components/ui/CustomSelect';
@@ -25,6 +25,8 @@ export default function ShopCatalog() {
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState(searchParams.get('category') || 'all');
   const [collection, setCollection] = useState(searchParams.get('collection') || 'all');
+  const [device, setDevice] = useState(searchParams.get('device') || 'all');
+  const [deviceList, setDeviceList] = useState([]);
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [sort, setSort] = useState(searchParams.get('sort') || 'featured');
   const [bestSeller, setBestSeller] = useState(searchParams.get('bestSeller') === 'true');
@@ -41,15 +43,22 @@ export default function ShopCatalog() {
     return () => window.removeEventListener('resize', check);
   }, []);
 
+  useEffect(() => {
+    fetchSupportedDevices('case')
+      .then((res) => setDeviceList(res.data || []))
+      .catch(() => setDeviceList([]));
+  }, []);
+
   // Reset to page 1 whenever filters or search change
   useEffect(() => {
     setPage(1);
-  }, [category, collection, search, sort, bestSeller, newArrival, onSale]);
+  }, [category, collection, device, search, sort, bestSeller, newArrival, onSale]);
 
   // Sync when URL query params change from navbar links
   useEffect(() => {
     setCategory(searchParams.get('category') || 'all');
     setCollection(searchParams.get('collection') || 'all');
+    setDevice(searchParams.get('device') || 'all');
     setSearch(searchParams.get('search') || '');
     setSort(searchParams.get('sort') || 'featured');
     setBestSeller(searchParams.get('bestSeller') === 'true');
@@ -64,6 +73,7 @@ export default function ShopCatalog() {
         productType: 'case',
         category,
         collection,
+        device,
         search,
         sort,
         bestSeller: bestSeller ? 'true' : undefined,
@@ -76,7 +86,7 @@ export default function ShopCatalog() {
     } finally {
       setLoading(false);
     }
-  }, [category, collection, search, sort, bestSeller, newArrival, onSale]);
+  }, [category, collection, device, search, sort, bestSeller, newArrival, onSale]);
 
   useEffect(() => {
     loadCatalog();
@@ -85,6 +95,7 @@ export default function ShopCatalog() {
   const resetFilters = () => {
     setCategory('all');
     setCollection('all');
+    setDevice('all');
     setSearch('');
     setSort('featured');
     setBestSeller(false);
@@ -96,6 +107,7 @@ export default function ShopCatalog() {
   const hasActiveFilters =
     category !== 'all' ||
     collection !== 'all' ||
+    device !== 'all' ||
     search.trim() !== '' ||
     bestSeller ||
     newArrival ||
@@ -209,6 +221,22 @@ export default function ShopCatalog() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          {deviceList.length > 0 && (
+            <CustomSelect
+              value={device}
+              onChange={setDevice}
+              icon={Smartphone}
+              searchable
+              options={[
+                { value: 'all', label: 'All Phone Models' },
+                ...deviceList.map((m) => ({ value: m, label: m })),
+              ]}
+              variant="pill"
+              align="right"
+              ariaLabel="Filter by phone model"
+            />
+          )}
+
           <CustomSelect
             value={collection}
             onChange={setCollection}

@@ -2,15 +2,16 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowRight, Check, Download } from 'lucide-react';
+import { ArrowRight, Check, Download, Instagram } from 'lucide-react';
 import { subscribeNewsletter } from '@/lib/api';
-import { useAuth } from '@/context/AuthContext';
 import { usePwa } from '@/components/ui/PwaManager';
 
 export default function Footer({ config }) {
-  const { isAuthenticated, openAuthModal } = useAuth();
   const { canInstall, triggerInstall } = usePwa();
   const brandName = config?.brandName || 'icon';
+  const contactEmail = config?.business?.contactEmail || '';
+  const instagramUrl = config?.business?.instagramUrl || '';
+  const businessAddress = config?.business?.businessAddress || '';
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState({ state: 'idle', message: '' });
 
@@ -93,7 +94,7 @@ export default function Footer({ config }) {
         {/* Middle Balanced Architectural Navigation Grid */}
         <div className="py-12 sm:py-14 grid grid-cols-2 lg:grid-cols-12 gap-y-10 gap-x-8 border-b border-white/15">
           {/* Brand Summary */}
-          <div className="col-span-2 lg:col-span-4 lg:pr-12">
+          <div className="col-span-2 lg:col-span-4 lg:pr-10">
             <Link
               href="/"
               className="font-serif text-[32px] leading-none tracking-[-0.02em] text-white inline-block"
@@ -103,10 +104,21 @@ export default function Footer({ config }) {
             <p className="mt-4 text-[13px] text-white/60 leading-[1.7] max-w-[290px]">
               Precision-engineered mobile protection shaped in leather, aramid fiber, and frosted glass for flagship devices.
             </p>
+            {instagramUrl && (
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-5 inline-flex items-center gap-2 text-[12px] text-white/75 hover:text-limepill transition-colors"
+              >
+                <Instagram className="w-4 h-4" />
+                <span>Follow on Instagram</span>
+              </a>
+            )}
           </div>
 
           {/* Collection */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
             <h3 className="text-[10.5px] uppercase tracking-[0.2em] text-white/40 mb-4">
               Collection
             </h3>
@@ -145,7 +157,7 @@ export default function Footer({ config }) {
           </div>
 
           {/* Client Services */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
             <h3 className="text-[10.5px] uppercase tracking-[0.2em] text-white/40 mb-4">
               Client Services
             </h3>
@@ -156,18 +168,28 @@ export default function Footer({ config }) {
                 </Link>
               </li>
               <li>
+                <Link href="/wishlist" className="hover:text-limepill transition-colors">
+                  Wishlist
+                </Link>
+              </li>
+              <li>
                 <Link href="/cart" className="hover:text-limepill transition-colors">
                   Shopping Bag
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-limepill transition-colors">
-                  Materials &amp; Craft
+                <Link href="/faq" className="hover:text-limepill transition-colors">
+                  FAQ
                 </Link>
               </li>
               <li>
-                <Link href="/checkout" className="hover:text-limepill transition-colors">
-                  Checkout
+                <Link href="/contact" className="hover:text-limepill transition-colors">
+                  Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-limepill transition-colors">
+                  Materials &amp; Craft
                 </Link>
               </li>
               {canInstall && (
@@ -185,6 +207,35 @@ export default function Footer({ config }) {
             </ul>
           </div>
 
+          {/* Policies */}
+          <div className="lg:col-span-2">
+            <h3 className="text-[10.5px] uppercase tracking-[0.2em] text-white/40 mb-4">
+              Policies
+            </h3>
+            <ul className="space-y-3 text-[13px] text-white/80">
+              <li>
+                <Link href="/shipping" className="hover:text-limepill transition-colors">
+                  Shipping Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/returns" className="hover:text-limepill transition-colors">
+                  Returns &amp; Refunds
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="hover:text-limepill transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="hover:text-limepill transition-colors">
+                  Terms &amp; Conditions
+                </Link>
+              </li>
+            </ul>
+          </div>
+
           {/* Studio */}
           <div className="col-span-2 lg:col-span-2">
             <h3 className="text-[10.5px] uppercase tracking-[0.2em] text-white/40 mb-4">
@@ -193,15 +244,31 @@ export default function Footer({ config }) {
             <div className="space-y-2.5 text-[13px] text-white/70 leading-relaxed">
               <p>Monday – Saturday</p>
               <p className="text-white/55">10:00 – 19:00 IST</p>
-              <p className="pt-2 text-white/85">concierge@icon.co</p>
-              <p className="text-[12px] text-white/45">India</p>
+              {contactEmail ? (
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="pt-2 block text-white/85 hover:text-limepill transition-colors break-all"
+                >
+                  {contactEmail}
+                </a>
+              ) : (
+                <Link
+                  href="/contact"
+                  className="pt-2 block text-white/85 hover:text-limepill transition-colors"
+                >
+                  Contact Support
+                </Link>
+              )}
+              <p className="text-[12px] text-white/45">
+                {businessAddress || 'India'}
+              </p>
             </div>
           </div>
         </div>
 
         {/* Bottom Quiet Legal & Payment Strip */}
         <div className="py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11.5px] text-white/45 tracking-wide">
-          <p>© {new Date().getFullYear()} {brandName} Studio. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {brandName} – Cases &amp; Accessories. All rights reserved.</p>
           <p className="text-white/45">UPI · PhonePe · Net Banking · Cash on Delivery</p>
         </div>
       </div>

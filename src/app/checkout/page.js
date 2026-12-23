@@ -28,7 +28,6 @@ import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import CustomSelect from '@/components/ui/CustomSelect';
 import {
-  confirmOrderPayment,
   createAddress,
   deleteAddress,
   fetchAddresses,
@@ -38,6 +37,7 @@ import {
   setDefaultAddress,
   updateAddress,
   validateOfferCode,
+  verifyOrderPayment,
 } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
@@ -602,7 +602,9 @@ export default function CheckoutPage() {
     setError('');
     setSubmitting(true);
     try {
+      const idemKey = `ord_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
       const res = await placeOrder({
+        idempotencyKey: idemKey,
         shippingAddress: {
           fullName: form.fullName.trim(),
           phone: form.phone,
@@ -621,20 +623,19 @@ export default function CheckoutPage() {
       });
 
       const created = res.data;
-      await refreshCart();
 
       if (form.paymentMethod === 'PhonePe / Net Banking') {
+        // Keep cart intact until PhonePe verifies payment server-side
         if (res.paymentMeta?.mode === 'redirect' && res.paymentMeta?.redirectUrl) {
           window.location.href = res.paymentMeta.redirectUrl;
           return;
         }
-        setPhonepeOrder({
-          order: created,
-          txnId: res.paymentMeta?.merchantTransactionId || `PP_${created.orderNumber}`,
-        });
-        return;
+        throw new Error(
+          'Online payment redirect could not be opened. Your bag has been preserved — please try again or choose Cash on Delivery.'
+        );
       }
 
+      await refreshCart();
       setOrder(created);
       showToast('Order placed successfully');
     } catch (err) {
@@ -646,28 +647,20 @@ export default function CheckoutPage() {
     }
   };
 
-  const handlePhonePeConfirm = async (outcome) => {
-    if (!phonepeOrder) return;
-    if (outcome === 'cancel') {
-      setOrder(phonepeOrder.order);
-      setPhonepeOrder(null);
-      showToast('Order saved — payment pending');
-      return;
-    }
+  const handlePhonePeVerify = async (orderNumber) => {
     setPhonepeProcessing(true);
     try {
-      const ref = `${phonepeOrder.txnId}_${phonepeTab === 'netbanking' ? selectedBank.replace(/\s+/g, '') : 'UPI'}`;
-      const res = await confirmOrderPayment(phonepeOrder.order.orderNumber, {
-        reference: ref,
-        status: 'Paid',
-      });
+      const res = await verifyOrderPayment(orderNumber, form.phone);
+      await refreshCart();
       setOrder(res.data);
       setPhonepeOrder(null);
-      showToast('Payment successful · Order confirmed');
+      if (res.data?.paymentStatus === 'Paid') {
+        showToast('Payment verified · Order confirmed');
+      } else {
+        showToast(`Payment status: ${res.data?.paymentStatus || 'Pending'}`);
+      }
     } catch (err) {
-      setOrder(phonepeOrder.order);
-      setPhonepeOrder(null);
-      showToast(err.message || 'Could not confirm payment. Order saved as pending.', 'error');
+      showToast(err.message || 'Could not verify payment right now.', 'error');
     } finally {
       setPhonepeProcessing(false);
     }
@@ -1524,7 +1517,7 @@ export default function CheckoutPage() {
                     setPromoInput(e.target.value.toUpperCase());
                     if (promoError) setPromoError('');
                   }}
-                  placeholder="Promo code (ICON15)"
+                  placeholder="Enter promo code"
                   className="flex-1 min-w-0 px-3.5 py-2 rounded-lg bg-white border border-surface-border text-xs font-medium uppercase tracking-wider focus:outline-none focus:border-forest"
                 />
                 <button
@@ -1622,101 +1615,39 @@ export default function CheckoutPage() {
         </aside>
       </div>
 
-      {/* PHONEPE / NET BANKING GATEWAY MODAL (Sandbox + Production Ready) */}
+      {/* Server-side payment verification dialog (never mocks Paid status) */}
       {phonepeOrder && (
         <div
           className="fixed inset-0 z-[98] flex items-end sm:items-center justify-center p-0 sm:p-5"
           role="dialog"
           aria-modal="true"
-          aria-label="PhonePe Payment Gateway"
+          aria-label="Verify PhonePe Payment"
         >
           <div className="absolute inset-0 bg-[#0b1a12]/65 backdrop-blur-[3px]" />
           <div className="relative w-full sm:max-w-[420px] bg-white rounded-t-[24px] sm:rounded-[24px] shadow-2xl overflow-hidden animate-modal-in pb-safe sm:pb-0">
-            <div className="bg-[#5f259f] text-white px-6 py-4 flex items-center justify-between">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.16em] text-white/75 font-semibold">
-                  PhonePe Payment Gateway
-                </p>
-                <p className="text-lg font-bold mt-0.5">
-                  {formatPrice(phonepeOrder.order.totalPrice)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handlePhonePeConfirm('cancel')}
-                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center"
-                aria-label="Close payment window"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-4">
-              <div className="flex rounded-full bg-[#f4f1f8] p-1">
-                {[
-                  { id: 'netbanking', label: 'Net Banking' },
-                  { id: 'upi', label: 'PhonePe UPI' },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setPhonepeTab(tab.id)}
-                    className={`flex-1 py-2 rounded-full text-xs font-semibold transition-all ${phonepeTab === tab.id ? 'bg-[#5f259f] text-white' : 'text-[#5b4d6d]'
-                      }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {phonepeTab === 'netbanking' ? (
-                <div className="grid grid-cols-2 gap-2.5">
-                  {BANKS.map((bank) => (
-                    <button
-                      key={bank}
-                      type="button"
-                      onClick={() => setSelectedBank(bank)}
-                      className={`px-3 py-2.5 rounded-xl border text-xs font-medium text-left flex items-center justify-between ${selectedBank === bank
-                        ? 'border-[#5f259f] bg-[#5f259f]/5 text-[#5f259f]'
-                        : 'border-[#e3e0e8] text-[#3f3a47]'
-                        }`}
-                    >
-                      {bank}
-                      {selectedBank === bank && <CheckCircle2 className="w-3.5 h-3.5" />}
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="rounded-xl bg-[#f8f5fb] border border-[#e7ddf3] p-4 text-center">
-                  <p className="text-xs text-[#4b3c5d]">
-                    Instant PhonePe UPI request for{' '}
-                    <strong className="font-mono">{phonepeOrder.order.shippingAddress.phone}</strong>
-                  </p>
-                </div>
-              )}
-
-              <p className="text-[11px] text-[#75707d] text-center">
-                Sandbox preview — connects directly to live PhonePe PG once merchant keys are added in env.
+            <div className="p-6 space-y-4 text-center">
+              <h3 className="font-serif text-[26px] text-[#111311]">
+                Checking payment status
+              </h3>
+              <p className="text-xs text-[#6b6e6a] leading-relaxed">
+                Your shopping bag stays preserved until PhonePe confirms your payment server-side.
               </p>
-
-              <div className="flex gap-2.5">
+              <div className="flex gap-2.5 pt-2">
                 <button
                   type="button"
                   disabled={phonepeProcessing}
-                  onClick={() => handlePhonePeConfirm('cancel')}
+                  onClick={() => setPhonepeOrder(null)}
                   className="px-5 h-11 rounded-full border border-[#d6d2dd] text-xs font-medium text-[#4a4452]"
                 >
-                  Pay Later
+                  Close
                 </button>
                 <button
                   type="button"
                   disabled={phonepeProcessing}
-                  onClick={() => handlePhonePeConfirm('success')}
-                  className="flex-1 h-11 rounded-full bg-[#5f259f] hover:bg-[#4e1d84] text-white text-sm font-semibold transition-colors disabled:opacity-60"
+                  onClick={() => handlePhonePeVerify(phonepeOrder.order.orderNumber)}
+                  className="flex-1 h-11 rounded-full bg-forest hover:bg-forest-light text-white text-sm font-semibold transition-colors disabled:opacity-60"
                 >
-                  {phonepeProcessing
-                    ? 'Confirming...'
-                    : `Confirm Payment ${formatPrice(phonepeOrder.order.totalPrice)}`}
+                  {phonepeProcessing ? 'Verifying...' : 'Verify Payment Status'}
                 </button>
               </div>
             </div>

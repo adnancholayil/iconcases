@@ -1,11 +1,23 @@
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
-const ADMIN_TOKEN_KEY = 'cvr_adm_tk';
+const ADMIN_TOKEN_KEY = 'icon_adm_tk';
+const LEGACY_ADMIN_TOKEN_KEY = 'cvr_adm_tk';
 
 export function getAdminToken() {
   if (typeof window === 'undefined') return '';
-  return window.sessionStorage.getItem(ADMIN_TOKEN_KEY) || window.localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+  const current =
+    window.sessionStorage.getItem(ADMIN_TOKEN_KEY) ||
+    window.localStorage.getItem(ADMIN_TOKEN_KEY);
+  if (current) return current;
+  const legacy =
+    window.sessionStorage.getItem(LEGACY_ADMIN_TOKEN_KEY) ||
+    window.localStorage.getItem(LEGACY_ADMIN_TOKEN_KEY);
+  if (legacy) {
+    window.localStorage.setItem(ADMIN_TOKEN_KEY, legacy);
+    return legacy;
+  }
+  return '';
 }
 
 export function setAdminToken(token, remember = true) {
@@ -13,6 +25,8 @@ export function setAdminToken(token, remember = true) {
   if (!token) {
     window.sessionStorage.removeItem(ADMIN_TOKEN_KEY);
     window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+    window.sessionStorage.removeItem(LEGACY_ADMIN_TOKEN_KEY);
+    window.localStorage.removeItem(LEGACY_ADMIN_TOKEN_KEY);
     return;
   }
   if (remember) {

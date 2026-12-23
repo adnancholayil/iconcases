@@ -24,8 +24,10 @@ import {
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { formatPrice } from '@/lib/format';
+import { getFavorites, toggleFavoriteSlug, recordRecentlyViewed } from '@/lib/storage';
 import ProductCard from '@/components/ui/ProductCard';
 import ProductCommunitySection from '@/components/product/ProductCommunitySection';
+import RecentlyViewed from '@/components/product/RecentlyViewed';
 
 const ALL_DEVICE_MODELS = [
   { brand: 'Apple', model: 'iPhone 16 Pro Max' },
@@ -224,12 +226,8 @@ export default function ProductDetailClient({
     : deviceOptions;
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(window.localStorage.getItem('covera_favorites') || '[]');
-      setIsFavorite(saved.includes(product.slug));
-    } catch {
-      setIsFavorite(false);
-    }
+    setIsFavorite(getFavorites().includes(product.slug));
+    recordRecentlyViewed(product.slug);
   }, [product.slug]);
 
   useEffect(() => {
@@ -251,22 +249,9 @@ export default function ProductDetailClient({
   }, [selectedVariantIdx]);
 
   const toggleFavorite = () => {
-    try {
-      const saved = JSON.parse(window.localStorage.getItem('covera_favorites') || '[]');
-      let next;
-      if (saved.includes(product.slug)) {
-        next = saved.filter((s) => s !== product.slug);
-        setIsFavorite(false);
-        showToast('Removed from saved favorites');
-      } else {
-        next = [...saved, product.slug];
-        setIsFavorite(true);
-        showToast('Saved to favorites');
-      }
-      window.localStorage.setItem('covera_favorites', JSON.stringify(next));
-    } catch {
-      setIsFavorite((v) => !v);
-    }
+    const { saved } = toggleFavoriteSlug(product.slug);
+    setIsFavorite(saved);
+    showToast(saved ? 'Saved to wishlist' : 'Removed from wishlist');
   };
 
   const handleShare = async () => {
@@ -1003,6 +988,8 @@ export default function ProductDetailClient({
           </div>
         </section>
       )}
+
+      <RecentlyViewed excludeSlug={product.slug} />
 
       {/* Sticky Mobile Bottom Purchase Bar */}
       <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#e0e5de] px-4 pt-2.5 pb-safe shadow-[0_-8px_24px_-12px_rgba(18,49,35,0.16)]">

@@ -1217,6 +1217,115 @@ export default function AdminOrdersPage() {
                         </p>
                       )}
                     </div>
+
+                    {/* Customer Cancellation / Return Request Moderation */}
+                    {(activeOrder.cancelRequest?.status === 'requested' ||
+                      activeOrder.returnRequest?.status === 'requested') && (
+                      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 space-y-2.5 text-xs">
+                        {activeOrder.cancelRequest?.status === 'requested' && (
+                          <div className="space-y-2">
+                            <p className="font-semibold text-amber-950">
+                              Cancellation Request Pending
+                            </p>
+                            <p className="text-amber-900">
+                              {activeOrder.cancelRequest.reason}
+                              {activeOrder.cancelRequest.note ? ` — ${activeOrder.cancelRequest.note}` : ''}
+                            </p>
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const res = await adminFetch(`/orders/${activeOrder._id}/cancel-request`, {
+                                    method: 'PATCH',
+                                    body: { decision: 'approve' },
+                                  });
+                                  setActiveOrder(res.data);
+                                  setOrders((prev) => prev.map((o) => (o._id === res.data._id ? res.data : o)));
+                                  notify('Cancellation approved & stock restored');
+                                }}
+                                className="px-3 py-1.5 rounded-full bg-[#123123] text-white font-medium"
+                              >
+                                Approve &amp; Restore Stock
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const res = await adminFetch(`/orders/${activeOrder._id}/cancel-request`, {
+                                    method: 'PATCH',
+                                    body: { decision: 'reject' },
+                                  });
+                                  setActiveOrder(res.data);
+                                  setOrders((prev) => prev.map((o) => (o._id === res.data._id ? res.data : o)));
+                                  notify('Cancellation request declined');
+                                }}
+                                className="px-3 py-1.5 rounded-full border border-amber-300 bg-white text-amber-900 font-medium"
+                              >
+                                Decline
+                              </button>
+                            </div>
+                          </div>
+                        )}
+
+                        {activeOrder.returnRequest?.status === 'requested' && (
+                          <div className="space-y-2">
+                            <p className="font-semibold text-amber-950 capitalize">
+                              {activeOrder.returnRequest.type || 'return'} Request Pending
+                            </p>
+                            <p className="text-amber-900">
+                              {activeOrder.returnRequest.reason}
+                              {activeOrder.returnRequest.note ? ` — ${activeOrder.returnRequest.note}` : ''}
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const res = await adminFetch(`/orders/${activeOrder._id}/return-request`, {
+                                    method: 'PATCH',
+                                    body: { decision: 'approve', restoreStock: true },
+                                  });
+                                  setActiveOrder(res.data);
+                                  setOrders((prev) => prev.map((o) => (o._id === res.data._id ? res.data : o)));
+                                  notify('Request approved & stock restored');
+                                }}
+                                className="px-3 py-1.5 rounded-full bg-[#123123] text-white font-medium"
+                              >
+                                Approve &amp; Restock
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const res = await adminFetch(`/orders/${activeOrder._id}/return-request`, {
+                                    method: 'PATCH',
+                                    body: { decision: 'approve', restoreStock: false },
+                                  });
+                                  setActiveOrder(res.data);
+                                  setOrders((prev) => prev.map((o) => (o._id === res.data._id ? res.data : o)));
+                                  notify('Request approved');
+                                }}
+                                className="px-3 py-1.5 rounded-full border border-[#123123] bg-white text-[#123123] font-medium"
+                              >
+                                Approve (No Restock)
+                              </button>
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  const res = await adminFetch(`/orders/${activeOrder._id}/return-request`, {
+                                    method: 'PATCH',
+                                    body: { decision: 'reject' },
+                                  });
+                                  setActiveOrder(res.data);
+                                  setOrders((prev) => prev.map((o) => (o._id === res.data._id ? res.data : o)));
+                                  notify('Request declined');
+                                }}
+                                className="px-3 py-1.5 rounded-full border border-amber-300 bg-white text-amber-900 font-medium"
+                              >
+                                Decline
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* Bill & Post Dispatch Hub */}
