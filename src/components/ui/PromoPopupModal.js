@@ -6,7 +6,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 const STORAGE_KEY = 'cvr_popup_seen';
-const AUTO_ADVANCE_MS = 4800;
+const AUTO_ADVANCE_MS = 3000;
 
 function extractSlides(data, isPreview) {
   if (!data) return [];
@@ -135,14 +135,14 @@ export default function PromoPopupModal({
     setActiveIndex((prev) => (prev + 1) % totalSlides);
   }, [totalSlides]);
 
-  // Auto-advance slides when open and not hovered
+  // Auto-advance strictly every 3 seconds when open and not hovered/touched
   useEffect(() => {
     if (!open || totalSlides <= 1 || paused) return;
     const id = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % totalSlides);
     }, AUTO_ADVANCE_MS);
     return () => window.clearInterval(id);
-  }, [open, totalSlides, paused]);
+  }, [open, totalSlides, paused, safeIndex]);
 
   // Preload all slide images once modal opens for crisp zero-flicker switching
   useEffect(() => {
@@ -196,87 +196,66 @@ export default function PromoPopupModal({
       aria-label={activeSlide.title || 'Featured announcements'}
     >
       <div
-        className="absolute inset-0 bg-[#08150e]/70 backdrop-blur-[3px]"
+        className="absolute inset-0 bg-[#07130d]/72 backdrop-blur-[4px]"
         onClick={handleClose}
       />
 
       <div
-        className="relative w-full max-w-[360px] sm:max-w-[780px] rounded-[24px] overflow-hidden bg-forest text-white shadow-2xl grid grid-cols-1 sm:grid-cols-12 animate-modal-in"
+        className="relative w-full max-w-[356px] sm:max-w-[780px] sm:h-[450px] rounded-[24px] overflow-hidden bg-forest text-white shadow-[0_28px_80px_rgba(0,0,0,0.45)] ring-1 ring-white/10 grid grid-cols-1 sm:grid-cols-12 animate-modal-in"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Close button */}
+        {/* Crisp Close button aligned cleanly to top-right */}
         <button
           type="button"
           onClick={handleClose}
           aria-label="Close popup"
-          className="absolute top-3.5 right-3.5 z-20 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center transition-colors backdrop-blur-sm"
+          className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-20 w-8 h-8 rounded-full bg-black/35 sm:bg-white/10 hover:bg-black/60 sm:hover:bg-white/20 text-white flex items-center justify-center transition-colors backdrop-blur-sm"
         >
-          <X className="w-4 h-4 stroke-[2.2]" />
+          <X className="w-4 h-4 stroke-[2]" />
         </button>
 
-        {/* Image Panel */}
-        <div className="sm:col-span-6 relative bg-[#0c2118] aspect-[16/10] sm:aspect-auto sm:min-h-[430px] overflow-hidden">
+        {/* Unobstructed Gallery-Clean Image Panel */}
+        <div className="sm:col-span-6 relative bg-[#0c2118] aspect-[4/3] sm:aspect-auto sm:h-full overflow-hidden">
           <img
-            key={activeSlide.id || safeIndex}
+            key={`${activeSlide.id || safeIndex}-${activeSlide.image}`}
             src={activeSlide.image || '/uploads/f8f97e0a.webp'}
             alt={activeSlide.title || 'Featured campaign'}
-            className="w-full h-full object-cover object-center transition-opacity duration-500"
+            className="w-full h-full object-cover object-center animate-popup-img"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest/55 via-transparent to-transparent sm:from-black/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-black/15 pointer-events-none" />
 
-          {/* Slide counter pill on image */}
+          {/* Single Minimal Slide Counter */}
           {totalSlides > 1 && (
-            <span className="absolute top-3.5 left-3.5 z-10 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm text-[10.5px] font-semibold tracking-[0.12em] text-white/95 tabular-nums">
+            <span className="absolute top-3.5 left-3.5 sm:top-4 sm:left-4 z-10 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-sm text-[10px] font-semibold tracking-[0.14em] text-white/95 tabular-nums">
               {String(safeIndex + 1).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
             </span>
           )}
-
-          {/* Left / Right arrows over image on mobile & desktop */}
-          {totalSlides > 1 && (
-            <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 flex items-center justify-between pointer-events-none sm:bottom-4 sm:left-4 sm:right-4">
-              <button
-                type="button"
-                onClick={goPrev}
-                aria-label="Previous ad"
-                className="pointer-events-auto w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-sm text-white flex items-center justify-center transition-colors"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={goNext}
-                aria-label="Next ad"
-                className="pointer-events-auto w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-sm text-white flex items-center justify-center transition-colors"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          )}
         </div>
 
-        {/* Editorial Content Panel */}
-        <div className="sm:col-span-6 p-6 sm:p-10 flex flex-col justify-between min-h-[260px] sm:min-h-[430px]">
-          <div className="my-auto">
+        {/* Balanced Architectural Content Panel — fixed height across all slides */}
+        <div className="sm:col-span-6 px-6 pt-5 pb-4 sm:px-9 sm:pt-9 sm:pb-6 flex flex-col justify-between min-h-[258px] sm:h-full">
+          {/* Main Copy Block */}
+          <div className="flex-1 flex flex-col justify-center sm:pr-5">
             {activeSlide.eyebrow && (
-              <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-limepill mb-2.5">
+              <p className="text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.22em] text-limepill mb-2.5">
                 {activeSlide.eyebrow}
               </p>
             )}
 
-            <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.04] tracking-[-0.015em] text-white">
+            <h2 className="font-serif text-[30px] sm:text-[39px] leading-[1.04] tracking-[-0.015em] text-white text-balance">
               {activeSlide.title}
             </h2>
 
             {activeSlide.subtitle && (
-              <p className="mt-3 text-[13px] sm:text-[14px] leading-relaxed text-white/78">
+              <p className="mt-3 text-[12.5px] sm:text-[13.5px] leading-[1.58] text-white/75 line-clamp-3">
                 {activeSlide.subtitle}
               </p>
             )}
 
-            <div className="mt-6 flex flex-col gap-2">
+            <div className="mt-5 sm:mt-6 flex flex-col items-stretch sm:items-start gap-2.5">
               {activeSlide.ctaLabel && (
                 isExternal ? (
                   <a
@@ -284,19 +263,19 @@ export default function PromoPopupModal({
                     target="_blank"
                     rel="noreferrer"
                     onClick={handleClose}
-                    className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-limepill hover:bg-limepill-hover text-[#111311] text-[13px] font-semibold transition-colors"
+                    className="group w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-limepill hover:bg-limepill-hover text-[#111311] text-[13px] font-semibold transition-colors"
                   >
-                    {activeSlide.ctaLabel}
-                    <ArrowRight className="w-4 h-4 stroke-[2.2]" />
+                    <span>{activeSlide.ctaLabel}</span>
+                    <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform group-hover:translate-x-0.5" />
                   </a>
                 ) : (
                   <Link
                     href={href}
                     onClick={handleClose}
-                    className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-limepill hover:bg-limepill-hover text-[#111311] text-[13px] font-semibold transition-colors"
+                    className="group w-full inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-limepill hover:bg-limepill-hover text-[#111311] text-[13px] font-semibold transition-colors"
                   >
-                    {activeSlide.ctaLabel}
-                    <ArrowRight className="w-4 h-4 stroke-[2.2]" />
+                    <span>{activeSlide.ctaLabel}</span>
+                    <ArrowRight className="w-4 h-4 stroke-[2.2] transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 )
               )}
@@ -304,16 +283,16 @@ export default function PromoPopupModal({
               <button
                 type="button"
                 onClick={handleClose}
-                className="h-9 text-[12px] text-white/60 hover:text-white transition-colors"
+                className="self-center h-7 text-[11.5px] text-white/55 hover:text-white transition-colors"
               >
                 No thanks, continue browsing
               </button>
             </div>
           </div>
 
-          {/* Clean Slide Progress Dots */}
+          {/* Aligned Bottom Navigation Row: 3s Progress Pills + Compact Arrows */}
           {totalSlides > 1 && (
-            <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+            <div className="mt-4 pt-3.5 border-t border-white/10 flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-1.5">
                 {slides.map((s, idx) => {
                   const active = idx === safeIndex;
@@ -323,16 +302,40 @@ export default function PromoPopupModal({
                       type="button"
                       onClick={() => setActiveIndex(idx)}
                       aria-label={`View ad ${idx + 1}: ${s.title}`}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
-                        active ? 'w-7 bg-limepill' : 'w-2 bg-white/30 hover:bg-white/55'
+                      className={`relative h-1.5 rounded-full overflow-hidden transition-all duration-300 ${
+                        active ? 'w-9 bg-white/25' : 'w-2 bg-white/25 hover:bg-white/50'
                       }`}
-                    />
+                    >
+                      {active && (
+                        <span
+                          key={`${safeIndex}-${paused ? 'p' : 'r'}`}
+                          style={paused ? { transform: 'scaleX(1)', animation: 'none' } : undefined}
+                          className="absolute inset-0 bg-limepill rounded-full animate-popup-progress"
+                        />
+                      )}
+                    </button>
                   );
                 })}
               </div>
-              <span className="text-[10.5px] uppercase tracking-[0.14em] text-white/45 truncate">
-                {slides.map((s, i) => (i === safeIndex ? s.eyebrow || `Ad ${i + 1}` : '')).join('')}
-              </span>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label="Previous ad"
+                  className="w-7 h-7 rounded-full border border-white/20 hover:border-limepill hover:text-limepill text-white/80 flex items-center justify-center transition-colors"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label="Next ad"
+                  className="w-7 h-7 rounded-full border border-white/20 hover:border-limepill hover:text-limepill text-white/80 flex items-center justify-center transition-colors"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
           )}
         </div>

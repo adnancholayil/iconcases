@@ -91,6 +91,35 @@
   animation: modalScale 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes popupSlideFade {
+  from {
+    opacity: 0.2;
+    transform: scale(1.03);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-popup-img {
+  animation: popupSlideFade 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes popupProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-popup-progress {
+  transform-origin: left center;
+  animation: popupProgress 3s linear both;
+}
+
 /* Safe-area bottom padding helper for mobile sticky bars */
 .pb-safe {
   padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
