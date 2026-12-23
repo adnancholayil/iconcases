@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, Download } from 'lucide-react';
 import { subscribeNewsletter } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
+import { usePwa } from '@/components/ui/PwaManager';
 
 export default function Footer({ config }) {
   const { isAuthenticated, openAuthModal } = useAuth();
+  const { canInstall, triggerInstall } = usePwa();
   const brandName = config?.brandName || 'icon';
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState({ state: 'idle', message: '' });
@@ -168,6 +170,18 @@ export default function Footer({ config }) {
                   Checkout
                 </Link>
               </li>
+              {canInstall && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={triggerInstall}
+                    className="inline-flex items-center gap-1.5 text-limepill/90 hover:text-limepill transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Install Web App</span>
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 

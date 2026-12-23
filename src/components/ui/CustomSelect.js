@@ -57,9 +57,6 @@ export default function CustomSelect({
       setQuery('');
       return;
     }
-    if (searchable) {
-      setTimeout(() => searchRef.current?.focus(), 40);
-    }
     const handleOutside = (e) => {
       if (rootRef.current && !rootRef.current.contains(e.target)) {
         setOpen(false);
@@ -122,7 +119,7 @@ export default function CustomSelect({
       {open && (
         <div
           role="listbox"
-          className={`absolute z-[80] mt-2 min-w-full ${
+          className={`absolute z-[80] mt-2 max-w-[calc(100vw-2rem)] min-w-full ${
             variant === 'pill' ? 'min-w-[195px]' : 'w-full min-w-[180px]'
           } ${
             align === 'right' ? 'right-0' : 'left-0'

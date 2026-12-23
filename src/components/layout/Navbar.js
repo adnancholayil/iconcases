@@ -11,9 +11,11 @@ import {
   Menu,
   X,
   ArrowRight,
+  Download,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { usePwa } from '@/components/ui/PwaManager';
 import { fetchProducts } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
@@ -60,6 +62,7 @@ export default function Navbar({ brandName = 'icon', announcementText = '' }) {
   const router = useRouter();
   const { itemCount, openCart } = useCart();
   const { isAuthenticated, user, openAuthModal } = useAuth();
+  const { canInstall, triggerInstall } = usePwa();
 
   const [activeDropdown, setActiveDropdown] = useState(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -526,6 +529,20 @@ export default function Navbar({ brandName = 'icon', announcementText = '' }) {
                 <span>Shop All Cases</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
+
+              {canInstall && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    triggerInstall();
+                  }}
+                  className="w-full h-10 rounded-full border border-forest/25 bg-limepill/40 text-forest text-[12.5px] font-semibold flex items-center justify-center gap-2 hover:bg-limepill/70 transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Install Icon App</span>
+                </button>
+              )}
             </div>
           </aside>
         </div>

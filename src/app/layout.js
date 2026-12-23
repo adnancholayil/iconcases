@@ -4,6 +4,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 import StorefrontShell from '@/components/layout/StorefrontShell';
 import ScrollToTop from '@/components/layout/ScrollToTop';
+import PwaManager from '@/components/ui/PwaManager';
 import {
   API_URL,
   BRAND_NAME,
@@ -34,6 +35,7 @@ export const viewport = {
   themeColor: '#123123',
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
 };
 
 export const metadata = {
@@ -67,6 +69,11 @@ export const metadata = {
     apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: 'Icon',
+    statusBarStyle: 'black-translucent',
+  },
   openGraph: {
     type: 'website',
     locale: 'en_IN',
@@ -177,8 +184,10 @@ export default async function RootLayout({ children }) {
       >
         <AuthProvider>
           <CartProvider>
-            <ScrollToTop />
-            <StorefrontShell config={config}>{children}</StorefrontShell>
+            <PwaManager>
+              <ScrollToTop />
+              <StorefrontShell config={config}>{children}</StorefrontShell>
+            </PwaManager>
           </CartProvider>
         </AuthProvider>
       </body>

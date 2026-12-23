@@ -16,6 +16,7 @@
 @layer base {
   html {
     scroll-behavior: auto;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
@@ -25,6 +26,16 @@
     background-color: #ffffff;
     color: #111311;
     overflow-x: clip;
+    overscroll-behavior-y: auto;
+  }
+
+  /* Prevent jarring iOS Safari auto-zoom when tapping form inputs */
+  @supports (-webkit-touch-callout: none) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
   }
 
   button,
