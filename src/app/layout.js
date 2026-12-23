@@ -3,6 +3,7 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 import StorefrontShell from '@/components/layout/StorefrontShell';
+import ScrollToTop from '@/components/layout/ScrollToTop';
 import {
   API_URL,
   BRAND_NAME,
@@ -176,6 +177,7 @@ export default async function RootLayout({ children }) {
       >
         <AuthProvider>
           <CartProvider>
+            <ScrollToTop />
             <StorefrontShell config={config}>{children}</StorefrontShell>
           </CartProvider>
         </AuthProvider>
