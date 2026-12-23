@@ -117,9 +117,15 @@ export default function ProductDetailClient({
     product.deviceImages && typeof product.deviceImages === 'object'
       ? product.deviceImages
       : {};
-  const activeDeviceImage = !isAccessory
-    ? deviceImgMap[selectedDevice?.model] || ''
-    : '';
+  const getPhotoForModelAndVariant = (modelName, variant = activeVariant) => {
+    if (!modelName) return '';
+    const vImg =
+      variant?.deviceImages && typeof variant.deviceImages === 'object'
+        ? variant.deviceImages[modelName]
+        : '';
+    return vImg || deviceImgMap[modelName] || '';
+  };
+  const activeDeviceImage = getPhotoForModelAndVariant(selectedDevice?.model, activeVariant);
 
   // Real uploaded gallery images + selected device photo override + zoomed-top 2nd close-up slide
   const realGallery = (() => {
@@ -588,7 +594,11 @@ export default function ProductDetailClient({
                           <button
                             key={opt}
                             type="button"
-                            onClick={() => setSelectedDevice({ brand: 'Option', model: opt })}
+                            onClick={() => {
+                              setSelectedDevice({ brand: 'Option', model: opt });
+                              setPreferDeviceImage(Boolean(getPhotoForModelAndVariant(opt, activeVariant)));
+                              setActiveThumbIdx(0);
+                            }}
                             className={`px-4 h-10 rounded-full text-xs font-medium border transition-colors ${
                               active
                                 ? 'bg-forest text-white border-forest'
@@ -661,7 +671,7 @@ export default function ProductDetailClient({
                           filteredDevices.map((opt) => {
                             const isSel = opt.model === selectedDevice.model;
                             const optImg =
-                              deviceImgMap[opt.model] ||
+                              getPhotoForModelAndVariant(opt.model, activeVariant) ||
                               activeVariant?.image ||
                               product.image;
                             return (
@@ -670,7 +680,7 @@ export default function ProductDetailClient({
                                 type="button"
                                 onClick={() => {
                                   setSelectedDevice(opt);
-                                  setPreferDeviceImage(Boolean(deviceImgMap[opt.model]));
+                                  setPreferDeviceImage(Boolean(getPhotoForModelAndVariant(opt.model, activeVariant)));
                                   setActiveThumbIdx(0);
                                   setDeviceOpen(false);
                                 }}
@@ -725,7 +735,7 @@ export default function ProductDetailClient({
                           type="button"
                           onClick={() => {
                             setSelectedVariantIdx(i);
-                            setPreferDeviceImage(false);
+                            setPreferDeviceImage(Boolean(getPhotoForModelAndVariant(selectedDevice?.model, v)));
                             setActiveThumbIdx(0);
                           }}
                           title={v.name}

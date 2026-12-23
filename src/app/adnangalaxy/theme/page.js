@@ -20,6 +20,19 @@ const PRESETS = [
     },
   },
   {
+    name: 'Black & White',
+    theme: {
+      forest: '#0a0a0a',
+      forestLight: '#262626',
+      sage: '#525252',
+      newsletterBg: '#171717',
+      limepill: '#ffffff',
+      cardBg: '#f5f5f5',
+      saleBadge: '#111111',
+      bestBadge: '#404040',
+    },
+  },
+  {
     name: 'Obsidian Minimal',
     theme: {
       forest: '#14171a',
@@ -144,14 +157,29 @@ export default function AdminThemePage() {
           <div className="bg-white rounded-2xl border border-[#e3e8e1] p-6">
             <h2 className="font-serif text-[24px] leading-none mb-4">Quick presets</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {PRESETS.map((preset) => (
+              {PRESETS.map((preset) => {
+                const isActive =
+                  String(theme.forest || '').toLowerCase() === preset.theme.forest.toLowerCase() &&
+                  String(theme.limepill || '').toLowerCase() === preset.theme.limepill.toLowerCase();
+                return (
                 <button
                   key={preset.name}
                   type="button"
                   onClick={() => setTheme(preset.theme)}
-                  className="p-3.5 rounded-xl border border-[#dce3da] hover:border-[#123123] text-left transition-colors"
+                  className={`p-3.5 rounded-xl border text-left transition-all ${
+                    isActive
+                      ? 'border-[#123123] ring-1 ring-[#123123] bg-[#f7f9f6]'
+                      : 'border-[#dce3da] hover:border-[#123123]'
+                  }`}
                 >
-                  <p className="text-xs font-semibold text-[#111311] mb-2">{preset.name}</p>
+                  <p className="text-xs font-semibold text-[#111311] mb-2 flex items-center justify-between gap-2">
+                    <span>{preset.name}</span>
+                    {isActive && (
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#123123] text-[#e7f991]">
+                        Active
+                      </span>
+                    )}
+                  </p>
                   <div className="flex gap-1.5">
                     {[
                       preset.theme.forest,
@@ -162,13 +190,14 @@ export default function AdminThemePage() {
                     ].map((hex) => (
                       <span
                         key={hex}
-                        className="w-6 h-6 rounded-full border border-black/10"
+                        className="w-6 h-6 rounded-full border border-black/15"
                         style={{ backgroundColor: hex }}
                       />
                     ))}
                   </div>
                 </button>
-              ))}
+                );
+              })}
             </div>
           </div>
 

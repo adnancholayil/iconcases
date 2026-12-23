@@ -13,6 +13,7 @@ import {
 import AdminShell from '@/components/admin/AdminShell';
 import CustomSelect from '@/components/ui/CustomSelect';
 import MultiImageUploader from '@/components/admin/MultiImageUploader';
+import DeviceImagesField from '@/components/admin/DeviceImagesField';
 import ProductEverydayCarry from '@/components/admin/ProductEverydayCarry';
 import { adminFetch } from '@/lib/adminApi';
 import { formatPrice } from '@/lib/format';
@@ -60,6 +61,7 @@ const EMPTY_FORM = {
   gallery: [],
   variants: [],
   compatibility: ['Standard'],
+  deviceImages: {},
   benefits: '',
   isBestSeller: false,
   isNewArrival: true,
@@ -142,11 +144,19 @@ export default function AdminAccessoriesPage() {
                 : v.image
                   ? [v.image]
                   : [],
+            deviceImages:
+              v.deviceImages && typeof v.deviceImages === 'object' && !Array.isArray(v.deviceImages)
+                ? { ...v.deviceImages }
+                : {},
             price: v.price ?? '',
             countInStock: v.countInStock ?? 20,
           }))
         : [],
       compatibility: item.compatibility || [],
+      deviceImages:
+        item.deviceImages && typeof item.deviceImages === 'object' && !Array.isArray(item.deviceImages)
+          ? { ...item.deviceImages }
+          : {},
       slug: item.slug || '',
       benefits: Array.isArray(item.benefits) ? item.benefits.join('\n') : '',
       isBestSeller: Boolean(item.isBestSeller),
@@ -154,6 +164,22 @@ export default function AdminAccessoriesPage() {
       isFeatured: item.isFeatured !== false,
     });
     setModalOpen(true);
+  };
+
+  const updateVariantDeviceImage = (idx, model, url) => {
+    setForm((prev) => ({
+      ...prev,
+      variants: prev.variants.map((v, i) => {
+        if (i !== idx) return v;
+        const nextMap = { ...(v.deviceImages || {}) };
+        if (url && String(url).trim()) {
+          nextMap[model] = String(url).trim();
+        } else {
+          delete nextMap[model];
+        }
+        return { ...v, deviceImages: nextMap };
+      }),
+    }));
   };
 
   const handleSave = async (e) => {
@@ -165,6 +191,15 @@ export default function AdminAccessoriesPage() {
     setSaving(true);
     setError('');
     try {
+      const cleanDeviceImages = {};
+      if (form.deviceImages && typeof form.deviceImages === 'object') {
+        Object.entries(form.deviceImages).forEach(([opt, url]) => {
+          if (form.compatibility.includes(opt) && String(url || '').trim()) {
+            cleanDeviceImages[opt] = String(url).trim();
+          }
+        });
+      }
+
       const payload = {
         ...form,
         productType: 'accessory',
@@ -174,14 +209,26 @@ export default function AdminAccessoriesPage() {
         badge: form.badge || null,
         image: form.gallery[0] || form.variants[0]?.gallery?.[0] || '/images/accessories/smart-watch.svg',
         gallery: form.gallery,
-        variants: form.variants.map((v) => ({
-          name: v.name,
-          colorHex: v.colorHex,
-          image: v.gallery?.[0] || '',
-          gallery: v.gallery || [],
-          price: v.price === '' ? null : Number(v.price),
-          countInStock: Number(v.countInStock) || 0,
-        })),
+        deviceImages: cleanDeviceImages,
+        variants: form.variants.map((v) => {
+          const cleanVDeviceImages = {};
+          if (v.deviceImages && typeof v.deviceImages === 'object') {
+            Object.entries(v.deviceImages).forEach(([opt, url]) => {
+              if (form.compatibility.includes(opt) && String(url || '').trim()) {
+                cleanVDeviceImages[opt] = String(url).trim();
+              }
+            });
+          }
+          return {
+            name: v.name,
+            colorHex: v.colorHex,
+            image: v.gallery?.[0] || '',
+            gallery: v.gallery || [],
+            deviceImages: cleanVDeviceImages,
+            price: v.price === '' ? null : Number(v.price),
+            countInStock: Number(v.countInStock) || 0,
+          };
+        }),
       };
 
       if (editingId) {
@@ -647,6 +694,19 @@ export default function AdminAccessoriesPage() {
                   </button>
                 </div>
               </div>
+
+              {/* Size / Edition × Color Visual Photo Studio */}
+              <DeviceImagesField
+                mode="accessory"
+                devices={form.compatibility}
+                variants={form.variants}
+                deviceImages={form.deviceImages}
+                defaultImage={form.gallery?.[0] || form.variants?.[0]?.gallery?.[0] || ''}
+                onChangeDeviceImages={(nextMap) =>
+                  setForm((prev) => ({ ...prev, deviceImages: nextMap }))
+                }
+                onChangeVariantDeviceImage={updateVariantDeviceImage}
+              />
 
               {/* Descriptions */}
               <div className="pt-4 border-t border-[#eaede8] space-y-3">

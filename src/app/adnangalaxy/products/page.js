@@ -136,6 +136,10 @@ export default function AdminProductsPage() {
                 : v.image
                 ? [v.image]
                 : [],
+            deviceImages:
+              v.deviceImages && typeof v.deviceImages === 'object' && !Array.isArray(v.deviceImages)
+                ? { ...v.deviceImages }
+                : {},
             price: v.price ?? '',
             countInStock: v.countInStock ?? 25,
           }))
@@ -179,6 +183,7 @@ export default function AdminProductsPage() {
           name: '',
           colorHex: '#123123',
           gallery: [],
+          deviceImages: {},
           price: '',
           countInStock: 25,
         },
@@ -212,6 +217,22 @@ export default function AdminProductsPage() {
     }));
   };
 
+  const updateVariantDeviceImage = (idx, model, url) => {
+    setForm((prev) => ({
+      ...prev,
+      variants: prev.variants.map((v, i) => {
+        if (i !== idx) return v;
+        const nextMap = { ...(v.deviceImages || {}) };
+        if (url && String(url).trim()) {
+          nextMap[model] = String(url).trim();
+        } else {
+          delete nextMap[model];
+        }
+        return { ...v, deviceImages: nextMap };
+      }),
+    }));
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -231,14 +252,25 @@ export default function AdminProductsPage() {
       }
       const cleanVariants = form.variants
         .filter((v) => v.name.trim() && v.gallery.length > 0)
-        .map((v) => ({
-          name: v.name.trim(),
-          colorHex: v.colorHex || '#123123',
-          image: v.gallery[0],
-          gallery: v.gallery,
-          price: v.price === '' ? null : Number(v.price),
-          countInStock: Number(v.countInStock) >= 0 ? Number(v.countInStock) : 25,
-        }));
+        .map((v) => {
+          const cleanVDeviceImages = {};
+          if (v.deviceImages && typeof v.deviceImages === 'object') {
+            Object.entries(v.deviceImages).forEach(([model, url]) => {
+              if (form.compatibility.includes(model) && String(url || '').trim()) {
+                cleanVDeviceImages[model] = String(url).trim();
+              }
+            });
+          }
+          return {
+            name: v.name.trim(),
+            colorHex: v.colorHex || '#123123',
+            image: v.gallery[0],
+            gallery: v.gallery,
+            deviceImages: cleanVDeviceImages,
+            price: v.price === '' ? null : Number(v.price),
+            countInStock: Number(v.countInStock) >= 0 ? Number(v.countInStock) : 25,
+          };
+        });
 
       const mainImage =
         form.gallery[0] ||
@@ -805,12 +837,17 @@ export default function AdminProductsPage() {
                   </div>
                 </div>
 
-                {/* Device-Specific Case Images (Optional per Phone Model) */}
+                {/* Model × Color Visual Photo Studio */}
                 <DeviceImagesField
+                  mode="case"
                   devices={form.compatibility}
+                  variants={form.variants}
                   deviceImages={form.deviceImages}
                   defaultImage={form.gallery?.[0] || form.variants?.[0]?.gallery?.[0] || ''}
-                  onChange={(nextMap) => setForm((prev) => ({ ...prev, deviceImages: nextMap }))}
+                  onChangeDeviceImages={(nextMap) =>
+                    setForm((prev) => ({ ...prev, deviceImages: nextMap }))
+                  }
+                  onChangeVariantDeviceImage={updateVariantDeviceImage}
                 />
 
                 {/* Optional Product-Specific Everyday Carry Media */}
