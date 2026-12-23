@@ -25,15 +25,19 @@ import { formatPrice } from '@/lib/format';
 
 const STEPS = [
   { key: 'Confirmed', label: 'Confirmed', icon: Check },
-  { key: 'Processing', label: 'Preparing', icon: Clock },
-  { key: 'Packed', label: 'Packed', icon: Package },
   { key: 'Shipped', label: 'Shipped', icon: Truck },
   { key: 'Out for Delivery', label: 'Out for delivery', icon: MapPin },
   { key: 'Delivered', label: 'Delivered', icon: PackageCheck },
 ];
 
 function getStepIndex(status) {
-  const idx = STEPS.findIndex((s) => s.key === status);
+  const normalized =
+    status === 'Processing'
+      ? 'Confirmed'
+      : status === 'Packed'
+        ? 'Shipped'
+        : status;
+  const idx = STEPS.findIndex((s) => s.key === normalized);
   return idx === -1 ? 0 : idx;
 }
 
@@ -417,7 +421,7 @@ function TrackOrderContent() {
                     />
                   </div>
 
-                  <div className="grid grid-cols-6 relative">
+                  <div className="grid grid-cols-4 relative">
                     {STEPS.map((step, idx) => {
                       const done = idx <= activeIdx;
                       const current = idx === activeIdx;

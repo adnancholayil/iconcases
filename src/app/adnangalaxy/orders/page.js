@@ -39,8 +39,6 @@ import {
 
 const STAGES = [
   { key: 'Confirmed', label: 'Confirmed', dot: 'bg-slate-500', tint: 'bg-[#f4f6f3]' },
-  { key: 'Processing', label: 'Processing', dot: 'bg-blue-500', tint: 'bg-[#f1f5f9]' },
-  { key: 'Packed', label: 'Packed', dot: 'bg-amber-500', tint: 'bg-[#f9f6ee]' },
   { key: 'Shipped', label: 'Shipped', dot: 'bg-indigo-500', tint: 'bg-[#f2f4fa]' },
   { key: 'Out for Delivery', label: 'Out for Delivery', dot: 'bg-emerald-500', tint: 'bg-[#eff7f2]' },
   { key: 'Delivered', label: 'Delivered', dot: 'bg-[#123123]', tint: 'bg-[#eef4ee]' },
@@ -55,7 +53,6 @@ function statusPillClass(status) {
   if (status === 'Delivered') return 'bg-[#123123] text-[#e7f991]';
   if (status === 'Cancelled') return 'bg-rose-100 text-rose-800';
   if (status === 'Shipped' || status === 'Out for Delivery') return 'bg-[#e8f4ec] text-[#123123]';
-  if (status === 'Packed') return 'bg-amber-100 text-amber-800';
   return 'bg-[#eef2ec] text-[#2a342a]';
 }
 
@@ -226,7 +223,13 @@ export default function AdminOrdersPage() {
       map[s.key] = [];
     });
     filteredOrders.forEach((order) => {
-      const key = map[order.status] ? order.status : 'Confirmed';
+      const normalized =
+        order.status === 'Packed'
+          ? 'Shipped'
+          : order.status === 'Processing'
+            ? 'Confirmed'
+            : order.status;
+      const key = map[normalized] ? normalized : 'Confirmed';
       map[key].push(order);
     });
     return map;
@@ -332,7 +335,7 @@ export default function AdminOrdersPage() {
     });
   };
 
-  // Print Thermal or A4 Bill — automatically moves Confirmed/Processing → Packed on the board!
+  // Print Thermal or A4 Bill — automatically moves Confirmed → Shipped on the board!
   const handlePrintBill = async (targetOrder, format = 'thermal') => {
     if (!targetOrder) return;
     setBillingAction(format);
@@ -352,27 +355,29 @@ export default function AdminOrdersPage() {
     }
 
     try {
-      const shouldPack =
+      const shouldShip =
         autoAdvanceOnBill &&
-        (targetOrder.status === 'Confirmed' || targetOrder.status === 'Processing');
+        (targetOrder.status === 'Confirmed' ||
+          targetOrder.status === 'Processing' ||
+          targetOrder.status === 'Packed');
 
-      if (shouldPack) {
-        const updated = await moveOrderToStage(targetOrder._id, 'Packed', {
+      if (shouldShip) {
+        const updated = await moveOrderToStage(targetOrder._id, 'Shipped', {
           courier: orderToPrint.tracking?.courier,
           trackingId: orderToPrint.tracking?.trackingId,
           title:
             format === 'thermal'
-              ? 'Thermal Bill Printed · Order Packed'
-              : 'Invoice Printed · Order Packed',
+              ? 'Thermal Bill Printed · Dispatched'
+              : 'Invoice Printed · Dispatched',
           location: 'Icon Dispatch Desk',
           note:
             format === 'thermal'
-              ? `${thermalWidth}mm thermal bill generated and parcel packed.`
-              : 'A4 tax invoice generated and parcel packed.',
+              ? `${thermalWidth}mm thermal bill generated and ready for courier.`
+              : 'A4 tax invoice generated and ready for courier.',
         });
         if (updated) {
           orderToPrint = updated;
-          flash(`${updated.orderNumber} billed & moved to Packed`);
+          flash(`${updated.orderNumber} billed & moved to Shipped`);
         }
       } else {
         flash(
@@ -733,7 +738,7 @@ export default function AdminOrdersPage() {
             onScroll={handleBoardScroll}
             className="overflow-x-auto overflow-y-hidden pb-3 -mx-1 px-1"
           >
-            <div className="flex gap-3.5 min-w-max items-stretch">
+            <div className="flex gap-3.5 min-w-max xl:min-w-0 xl:w-full items-stretch">
               {STAGES.map((stage) => {
                 const stageOrders = ordersByStage[stage.key] || [];
                 const isDropActive = dragOverStage === stage.key;
@@ -748,7 +753,7 @@ export default function AdminOrdersPage() {
                       }
                     }}
                     onDrop={(e) => handleDrop(e, stage.key)}
-                    className={`w-[264px] shrink-0 rounded-2xl p-2.5 flex flex-col gap-2.5 border transition-all max-h-[calc(100vh-235px)] min-h-[300px] ${
+                    className={`w-[238px] xl:flex-1 xl:min-w-[210px] shrink-0 rounded-2xl p-2.5 flex flex-col gap-2.5 border transition-all max-h-[calc(100vh-235px)] min-h-[300px] ${
                       isDropActive
                         ? 'border-[#123123] bg-[#eaf1e8] ring-2 ring-[#123123]/20'
                         : `border-[#e2e8e0] ${stage.tint}`
@@ -866,7 +871,7 @@ export default function AdminOrdersPage() {
 
                                 <button
                                   type="button"
-                                  title={`Print ${thermalWidth}mm bill & mark Packed`}
+                                  title={`Print ${thermalWidth}mm bill & mark Shipped`}
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handlePrintBill(order, 'thermal');
@@ -1250,7 +1255,7 @@ export default function AdminOrdersPage() {
                         onChange={(e) => setAutoAdvanceOnBill(e.target.checked)}
                         className="accent-[#123123] rounded"
                       />
-                      Auto-advance tracking stage on the board (Bill → Packed, Post → Shipped)
+                      Auto-advance tracking stage on the board (Bill / Post → Shipped)
                     </label>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">

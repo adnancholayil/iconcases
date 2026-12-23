@@ -197,8 +197,6 @@ export default function AdminDashboardPage() {
                               onChange={(val) => handleStatusChange(order._id, val)}
                               options={[
                                 'Confirmed',
-                                'Processing',
-                                'Packed',
                                 'Shipped',
                                 'Out for Delivery',
                                 'Delivered',
