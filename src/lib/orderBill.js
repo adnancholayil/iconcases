@@ -119,7 +119,7 @@ function buildThermalHtml(order, widthMm = 80) {
   <div class="center">
     <div style="font-size:${compact ? '18px' : '22px'};font-weight:900;font-family:Georgia,serif;letter-spacing:-0.02em;">icon</div>
     <div style="font-size:${compact ? '8px' : '9px'};letter-spacing:0.14em;text-transform:uppercase;">Carry Studio · India</div>
-    <div style="font-size:${compact ? '8px' : '9px'};margin-top:2px;">concierge@icon.co</div>
+    <div style="font-size:${compact ? '8px' : '9px'};margin-top:2px;">+91 7448739202 · iconcasesindia@gmail.com</div>
   </div>
 
   <hr class="hr-solid" />
@@ -180,7 +180,7 @@ function buildThermalHtml(order, widthMm = 80) {
   <div class="center" style="font-size:${compact ? '8px' : '9px'};line-height:1.4;">
     <div>Thank you for carrying Icon.</div>
     <div style="font-weight:700;margin-top:2px;">IF UNDELIVERED, RETURN TO:</div>
-    <div>Icon Studio · India · concierge@icon.co</div>
+    <div>Icon Cases · +91 7448739202 · iconcasesindia@gmail.com</div>
   </div>
 </body>
 </html>`;
@@ -320,7 +320,7 @@ function buildA4Html(order) {
       <div>
         <div class="brand">icon</div>
         <div class="eyebrow">Precision Mobile Carry &amp; Accessories</div>
-        <div style="font-size:11.5px;color:#555e55;margin-top:6px;">concierge@icon.co · India</div>
+        <div style="font-size:11.5px;color:#555e55;margin-top:6px;">+91 7448739202 · iconcasesindia@gmail.com · @iconcases.in</div>
       </div>
       <div class="meta">
         <div class="inv-title">Tax Invoice</div>

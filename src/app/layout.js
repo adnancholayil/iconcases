@@ -145,7 +145,7 @@ export default async function RootLayout({ children }) {
     name: BRAND_NAME,
     url: SITE_URL,
     logo: absoluteUrl('/icons/icon-512.png'),
-    email: 'concierge@icon.co',
+    email: 'iconcasesindia@gmail.com',
     description: DEFAULT_DESCRIPTION,
     areaServed: 'IN',
   };

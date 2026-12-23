@@ -3,7 +3,7 @@ import { BRAND_NAME, absoluteUrl } from '@/lib/seo';
 
 export const metadata = {
   title: 'Terms & Conditions',
-  description: `Terms governing orders, pricing, payments, warranty, and website use for ${BRAND_NAME}.`,
+  description: `Terms governing orders, pricing, payments, 3-day exchanges, and website use for ${BRAND_NAME}.`,
   alternates: { canonical: '/terms' },
   openGraph: {
     title: `Terms & Conditions | ${BRAND_NAME}`,
@@ -19,8 +19,8 @@ export default function TermsPage() {
           1. Acceptance of Terms
         </h2>
         <p>
-          By browsing or placing an order on ICON – Cases &amp; Accessories, you agree to these
-          Terms &amp; Conditions. Please review them carefully before completing a purchase.
+          By browsing or ordering on ICON – Cases &amp; Accessories (open 24×7 online), you agree to
+          these Terms &amp; Conditions.
         </p>
       </section>
 
@@ -29,9 +29,9 @@ export default function TermsPage() {
           2. Products &amp; Pricing
         </h2>
         <p>
-          All prices are listed in Indian Rupees (INR) and are inclusive of applicable taxes unless
-          stated otherwise. We strive to display accurate device compatibility, colours, and product
-          images; slight tonal variations may occur across screens and natural materials.
+          All prices are shown in Indian Rupees (INR) and include applicable taxes unless stated
+          otherwise. Slight colour or texture variations may occur due to screen calibration or
+          natural leather/finish characteristics.
         </p>
       </section>
 
@@ -41,48 +41,47 @@ export default function TermsPage() {
         </h2>
         <ul className="list-disc pl-5 space-y-2">
           <li>
-            Orders are accepted subject to stock availability. For online payments, items are
-            temporarily reserved until payment is verified server-side by the payment gateway.
+            All orders are subject to live stock availability. For online payments, items are
+            temporarily reserved until payment is verified server-side by PhonePe.
           </li>
           <li>
-            Cash on Delivery (COD) orders may carry a handling fee displayed clearly at checkout
-            before you confirm your order.
+            Cash on Delivery (COD) orders include a handling fee clearly shown prior to confirming
+            your order.
           </li>
           <li>
-            We reserve the right to cancel orders in cases of stock exhaustion, pricing errors,
-            unverifiable delivery addresses, or suspected fraud, with full refund for any verified
-            prepaid payment.
+            We reserve the right to cancel orders in case of stock exhaustion, pricing errors, or
+            suspected fraud, issuing a full refund for verified prepaid orders.
           </li>
         </ul>
       </section>
 
       <section className="space-y-3">
         <h2 className="font-serif text-[28px] leading-tight text-[#111311]">
-          4. Cancellations, Returns &amp; Refunds
+          4. 3-Day Return, Exchange &amp; Refund Policy
         </h2>
         <p>
-          Eligible Confirmed orders can be requested for cancellation directly from the Track Order
-          page. Post-delivery return and exchange eligibility is governed by our{' '}
+          Returns, exchanges, and refunds are accepted strictly within <strong>3 days of delivery</strong>{' '}
+          for damaged, defective, wrong-item, or model-change issues only. See our{' '}
           <a href="/returns" className="underline underline-offset-4 text-[#111311]">
             Return &amp; Refund Policy
-          </a>
-          .
+          </a>{' '}
+          for full details.
         </p>
       </section>
 
       <section className="space-y-3">
         <h2 className="font-serif text-[28px] leading-tight text-[#111311]">
-          5. Intellectual Property &amp; Governing Law
+          5. Contact &amp; Governing Law
         </h2>
         <p>
-          All site visuals, copy, and product photography remain the property of ICON. These terms
-          are governed by the laws of India, with jurisdiction in [Insert City, State], India.
+          All content, designs, and photography belong to ICON. These terms are governed by the laws
+          of India.
         </p>
         <div className="rounded-xl bg-surface-card p-5 text-[13.5px] text-[#3a3e39] space-y-1">
-          <p className="font-medium text-[#111311]">Business Information</p>
-          <p>Legal Entity: [Insert Registered Business Name]</p>
-          <p>GSTIN: [Insert GSTIN if applicable]</p>
-          <p>Registered Office: [Insert Business Address, India]</p>
+          <p className="font-medium text-[#111311]">ICON – Cases &amp; Accessories</p>
+          <p>Email: iconcasesindia@gmail.com</p>
+          <p>Mobile / WhatsApp: +91 7448739202</p>
+          <p>Instagram: @iconcases.in</p>
         </div>
       </section>
     </PolicyLayout>

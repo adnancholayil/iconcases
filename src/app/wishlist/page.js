@@ -7,6 +7,7 @@ import { fetchProductsBySlugs } from '@/lib/api';
 import { getFavorites, setFavorites } from '@/lib/storage';
 import { useCart } from '@/context/CartContext';
 import { formatPrice } from '@/lib/format';
+import RecentlyViewed from '@/components/product/RecentlyViewed';
 
 export default function WishlistPage() {
   const { addToCart, showToast } = useCart();
@@ -188,6 +189,8 @@ export default function WishlistPage() {
           </div>
         )}
       </div>
+
+      <RecentlyViewed heading="Recently viewed" />
     </div>
   );
 }

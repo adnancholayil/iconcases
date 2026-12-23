@@ -40,6 +40,7 @@ import {
   verifyOrderPayment,
 } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
+import { getCustomerPhone, setCustomerPhone } from '@/lib/storage';
 
 const INDIAN_STATES = [
   'Andhra Pradesh',
@@ -151,6 +152,14 @@ export default function CheckoutPage() {
     country: 'India',
     paymentMethod: 'PhonePe / Net Banking',
   });
+
+  // Pre-fill saved customer mobile number from browser storage (no OTP required)
+  useEffect(() => {
+    const savedPhone = getCustomerPhone();
+    if (savedPhone) {
+      setForm((prev) => ({ ...prev, phone: prev.phone || savedPhone }));
+    }
+  }, []);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -602,6 +611,9 @@ export default function CheckoutPage() {
     setError('');
     setSubmitting(true);
     try {
+      const cleanPhone = cleanTenDigits(form.phone);
+      if (cleanPhone) setCustomerPhone(cleanPhone);
+
       const idemKey = `ord_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
       const res = await placeOrder({
         idempotencyKey: idemKey,

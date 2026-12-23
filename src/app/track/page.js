@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { trackOrder, trackOrdersByPhone } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
+import { getCustomerPhone } from '@/lib/storage';
 import OrderRequestBox from '@/components/order/OrderRequestBox';
 
 const STEPS = [
@@ -73,6 +74,11 @@ function TrackOrderContent() {
   const initialOrder = searchParams.get('order') || '';
 
   const [phoneInput, setPhoneInput] = useState('');
+
+  useEffect(() => {
+    const saved = getCustomerPhone();
+    if (saved) setPhoneInput((prev) => prev || saved);
+  }, []);
   const [matchedOrders, setMatchedOrders] = useState([]);
   const [order, setOrder] = useState(null);
   const [showLookup, setShowLookup] = useState(!initialOrder);

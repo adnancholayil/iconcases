@@ -26,8 +26,8 @@ const FAQS = [
     a: 'Orders are usually dispatched within 24–48 business hours. Estimated delivery is 3–5 business days for metro cities and 4–7 business days for other locations across India.',
   },
   {
-    q: 'Can I cancel or return my order?',
-    a: 'Yes. Orders in Confirmed status can request cancellation directly from the Track Order page. Delivered items can request a return or exchange within the policy window shown on your order details.',
+    q: 'What is your return & refund policy?',
+    a: 'We offer a 3-day return or exchange policy strictly for model-change requests or damaged/defective items only. Share photos or a quick unboxing video on WhatsApp (+91 7448739202) or email iconcasesindia@gmail.com within 3 days of delivery.',
   },
   {
     q: 'Are ICON cases MagSafe compatible?',

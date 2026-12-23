@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { Mail, MapPin, MessageCircle, Clock, ArrowRight } from 'lucide-react';
+import { Mail, MessageCircle, Clock, ArrowRight, Instagram, Phone } from 'lucide-react';
 import { API_URL, BRAND_NAME, absoluteUrl } from '@/lib/seo';
 
 export const metadata = {
   title: 'Contact Us',
-  description: `Get in touch with ${BRAND_NAME} for product fit questions, order support, wholesale inquiries, or returns.`,
+  description: `Reach ${BRAND_NAME} 24×7 online — Customer Care available 9:00 AM – 10:00 PM IST on WhatsApp, phone, Instagram, and email.`,
   alternates: { canonical: '/contact' },
   openGraph: {
     title: `Contact Us | ${BRAND_NAME}`,
@@ -25,14 +25,13 @@ async function getBusinessConfig() {
 
 export default async function ContactPage() {
   const business = await getBusinessConfig();
-  const whatsappDigits = String(business.whatsappNumber || '').replace(/\D/g, '');
-  const whatsappHref = whatsappDigits
-    ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
-        'Hi Icon team, I have a question about your products.'
-      )}`
-    : '';
-  const contactEmail = business.contactEmail || '';
-  const businessAddress = business.businessAddress || '';
+  const whatsappDigits =
+    String(business.whatsappNumber || '+917448739202').replace(/\D/g, '') || '917448739202';
+  const whatsappHref = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+    'Hi Icon Cases team, I need help with a product or order.'
+  )}`;
+  const contactEmail = business.contactEmail || 'iconcasesindia@gmail.com';
+  const instagramUrl = business.instagramUrl || 'https://www.instagram.com/iconcases.in/';
 
   return (
     <div className="bg-white pt-28 sm:pt-32 pb-20">
@@ -45,87 +44,96 @@ export default async function ContactPage() {
             Contact us
           </h1>
           <p className="mt-4 text-[14.5px] leading-relaxed text-[#5e625d]">
-            Questions about phone model compatibility, MagSafe strength, or an existing order? Our
-            studio team is happy to help.
+            Our online store is <strong>open 24×7</strong>. Customer care is available daily from{' '}
+            <strong>9:00 AM – 10:00 PM IST</strong> for model fit questions, orders, and 3-day
+            exchange support.
           </p>
         </div>
 
         <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* WhatsApp */}
-          <div className="rounded-2xl bg-surface-card p-7 flex flex-col justify-between gap-5">
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group rounded-2xl bg-surface-card hover:bg-sage-wash p-7 flex flex-col justify-between gap-5 transition-colors"
+          >
             <div>
               <div className="w-10 h-10 rounded-full bg-forest text-limepill flex items-center justify-center mb-4">
                 <MessageCircle className="w-5 h-5" />
               </div>
               <h2 className="font-serif text-[26px] text-[#111311]">WhatsApp Support</h2>
               <p className="text-[13.5px] text-[#5e625d] mt-1.5 leading-relaxed">
-                Fastest way to check device fit, view real photos, or get order updates.
+                Fastest way to check phone model fit, real product photos, or order updates.
               </p>
             </div>
-            {whatsappHref ? (
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-forest hover:underline underline-offset-4"
-              >
-                <span>Chat on WhatsApp</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
-            ) : (
-              <p className="text-xs text-[#7c807a]">
-                [Configure WhatsApp Business Number in Admin Settings]
-              </p>
-            )}
-          </div>
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-forest">
+              <span>+91 7448739202 · Chat now</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </a>
 
-          {/* Email */}
-          <div className="rounded-2xl bg-surface-card p-7 flex flex-col justify-between gap-5">
+          {/* Instagram */}
+          <a
+            href={instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group rounded-2xl bg-surface-card hover:bg-sage-wash p-7 flex flex-col justify-between gap-5 transition-colors"
+          >
             <div>
               <div className="w-10 h-10 rounded-full bg-forest text-limepill flex items-center justify-center mb-4">
+                <Instagram className="w-5 h-5" />
+              </div>
+              <h2 className="font-serif text-[26px] text-[#111311]">Instagram</h2>
+              <p className="text-[13.5px] text-[#5e625d] mt-1.5 leading-relaxed">
+                Follow new drops, reels, and everyday carry inspiration — or DM us directly.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-2 text-sm font-semibold text-forest">
+              <span>@iconcases.in · Open Instagram</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </a>
+
+          {/* Email */}
+          <div className="rounded-2xl border border-surface-border p-7 flex flex-col justify-between gap-4">
+            <div>
+              <div className="w-10 h-10 rounded-full bg-[#f4f6f3] text-forest flex items-center justify-center mb-4">
                 <Mail className="w-5 h-5" />
               </div>
               <h2 className="font-serif text-[26px] text-[#111311]">Email</h2>
               <p className="text-[13.5px] text-[#5e625d] mt-1.5 leading-relaxed">
-                For order inquiries, returns, collaborations, or bulk gifting requests.
+                For order support, 3-day damaged / model-change requests, or bulk inquiries.
               </p>
             </div>
-            {contactEmail ? (
-              <a
-                href={`mailto:${contactEmail}`}
-                className="text-sm font-semibold text-forest hover:underline underline-offset-4"
-              >
-                {contactEmail}
-              </a>
-            ) : (
-              <p className="text-xs text-[#7c807a]">
-                [Configure Business Email in Admin Settings]
+            <a
+              href={`mailto:${contactEmail}`}
+              className="text-sm font-semibold text-forest hover:underline underline-offset-4 break-all"
+            >
+              {contactEmail}
+            </a>
+          </div>
+
+          {/* Call & Availability */}
+          <div className="rounded-2xl border border-surface-border p-7 flex flex-col justify-between gap-4">
+            <div>
+              <div className="w-10 h-10 rounded-full bg-[#f4f6f3] text-forest flex items-center justify-center mb-4">
+                <Clock className="w-5 h-5" />
+              </div>
+              <h2 className="font-serif text-[26px] text-[#111311]">Availability</h2>
+              <p className="text-[13.5px] text-[#5e625d] mt-2 leading-relaxed">
+                <strong>Website:</strong> Open 24 × 7 (order anytime)
+                <br />
+                <strong>Customer Care:</strong> 9:00 AM – 10:00 PM IST
               </p>
-            )}
-          </div>
-
-          {/* Studio Hours */}
-          <div className="rounded-2xl border border-surface-border p-7">
-            <div className="w-10 h-10 rounded-full bg-[#f4f6f3] text-forest flex items-center justify-center mb-4">
-              <Clock className="w-5 h-5" />
             </div>
-            <h2 className="font-serif text-[26px] text-[#111311]">Support Hours</h2>
-            <p className="text-[13.5px] text-[#5e625d] mt-2 leading-relaxed">
-              Monday – Saturday · 10:00 AM – 7:00 PM IST
-              <br />
-              Closed on Sundays &amp; national holidays.
-            </p>
-          </div>
-
-          {/* Address */}
-          <div className="rounded-2xl border border-surface-border p-7">
-            <div className="w-10 h-10 rounded-full bg-[#f4f6f3] text-forest flex items-center justify-center mb-4">
-              <MapPin className="w-5 h-5" />
-            </div>
-            <h2 className="font-serif text-[26px] text-[#111311]">Studio Location</h2>
-            <p className="text-[13.5px] text-[#5e625d] mt-2 leading-relaxed">
-              {businessAddress || '[Insert Registered Business Address, India — configurable in Admin Settings]'}
-            </p>
+            <a
+              href="tel:+917448739202"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-forest hover:underline underline-offset-4"
+            >
+              <Phone className="w-4 h-4" />
+              <span>+91 7448739202</span>
+            </a>
           </div>
         </div>
 
@@ -138,7 +146,7 @@ export default async function ContactPage() {
               Already placed an order?
             </h3>
             <p className="text-[13.5px] text-white/70 mt-1">
-              Track live delivery status or request a cancellation / return using your phone number.
+              Track live delivery status or request a 3-day model-change / damaged return.
             </p>
           </div>
           <Link

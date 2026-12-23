@@ -5,7 +5,7 @@ import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/layout/CartDrawer';
 import Toast from '@/components/ui/Toast';
-import PromoPopupModal from '@/components/ui/PromoPopupModal';
+import CustomerPhoneModal from '@/components/ui/CustomerPhoneModal';
 import WhatsAppFloat from '@/components/ui/WhatsAppFloat';
 
 export default function StorefrontShell({ children, config }) {
@@ -29,9 +29,9 @@ export default function StorefrontShell({ children, config }) {
       <main className="flex-1">{children}</main>
       <Footer config={config} />
       <CartDrawer />
-      <PromoPopupModal initialPopup={config?.promoPopup || null} />
+      <CustomerPhoneModal />
       <WhatsAppFloat
-        whatsappNumber={config?.business?.whatsappNumber || ''}
+        whatsappNumber={config?.business?.whatsappNumber || '+917448739202'}
         brandName={config?.brandName || 'Icon'}
       />
       <Toast />

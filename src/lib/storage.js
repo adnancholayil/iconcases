@@ -3,6 +3,7 @@
 const FAVORITES_KEY = 'icon_favorites';
 const LEGACY_FAVORITES_KEY = 'covera_favorites';
 const RECENT_KEY = 'icon_recent_viewed';
+const CUSTOMER_PHONE_KEY = 'icon_customer_phone';
 const MAX_RECENT = 5;
 
 function migrateLegacyArray(newKey, legacyKey) {
@@ -64,6 +65,36 @@ export function getRecentlyViewed() {
   } catch {
     return [];
   }
+}
+
+export function getCustomerPhone() {
+  if (typeof window === 'undefined') return '';
+  try {
+    return window.localStorage.getItem(CUSTOMER_PHONE_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function setCustomerPhone(raw) {
+  if (typeof window === 'undefined') return '';
+  const digits = String(raw || '').replace(/\D/g, '');
+  const clean =
+    digits.length === 12 && digits.startsWith('91')
+      ? digits.slice(2)
+      : digits.length === 11 && digits.startsWith('0')
+        ? digits.slice(1)
+        : digits.slice(-10);
+  try {
+    if (/^[6-9]\d{9}$/.test(clean)) {
+      window.localStorage.setItem(CUSTOMER_PHONE_KEY, clean);
+      window.dispatchEvent(new CustomEvent('icon:phone-change', { detail: clean }));
+      return clean;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return '';
 }
 
 export function recordRecentlyViewed(slug) {
