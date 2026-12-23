@@ -159,11 +159,7 @@ export default function CheckoutPage() {
       .catch(() => { });
   }, []);
 
-  useEffect(() => {
-    if (!authLoading && !isAuthenticated) {
-      openAuthModal('auto');
-    }
-  }, [authLoading, isAuthenticated, openAuthModal]);
+  // Guest ordering enabled — customers enter phone & delivery details directly at checkout
 
   const applyAddressToForm = (addr) => {
     if (!addr) return;
@@ -451,10 +447,6 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = async (e) => {
     e?.preventDefault();
-    if (!isAuthenticated) {
-      openAuthModal('auto');
-      return;
-    }
     const addrErr = validateAddressStep();
     if (addrErr) {
       setActiveStep(1);
@@ -629,35 +621,7 @@ export default function CheckoutPage() {
     );
   }
 
-  // LOGIN GATE — Amazon / Flipkart forces login before checkout
-  if (!authLoading && !isAuthenticated && !order) {
-    return (
-      <div className="mx-auto max-w-md px-5 pt-32 pb-24 text-center">
-        <div className="w-14 h-14 rounded-full bg-forest/10 text-forest flex items-center justify-center mx-auto mb-5">
-          <Lock className="w-6 h-6" />
-        </div>
-        <p className="text-[11px] uppercase tracking-[0.2em] text-forest font-semibold mb-2">
-          SECURE CHECKOUT
-        </p>
-        <h1 className="font-serif text-[42px] leading-none text-[#111311]">
-          Sign in to continue
-        </h1>
-        <p className="mt-3 text-sm text-[#60695f]">
-          Sign in with your mobile number or email to access saved addresses and complete your order.
-        </p>
-        <button
-          type="button"
-          onClick={() => openAuthModal('auto')}
-          className="mt-7 inline-flex items-center gap-2 px-8 py-3 rounded-full bg-forest hover:bg-forest-light text-white text-sm font-medium transition-colors"
-        >
-          Sign In or Register
-          <ArrowRight className="w-4 h-4" />
-        </button>
-      </div>
-    );
-  }
-
-  // EMPTY CART
+  // EMPTY CART (guest & signed-in customers check out directly with mobile number)
   if (cart.items.length === 0 && !phonepeOrder) {
     return (
       <div className="mx-auto max-w-xl px-5 pt-32 pb-20 text-center">

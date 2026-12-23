@@ -6,7 +6,7 @@ import { useState, useRef, useEffect } from 'react';
 import {
   ChevronDown,
   Search,
-  User,
+  Package,
   ShoppingCart,
   Menu,
   X,
@@ -318,26 +318,15 @@ export default function Navbar({ brandName = 'icon', announcementText = '' }) {
               <Search className="w-[17px] h-[17px] stroke-[1.8]" />
             </button>
 
-            {/* User Account — opens Sign In Modal when logged out */}
-            {isAuthenticated ? (
-              <Link
-                href="/account"
-                aria-label={`Account (${user?.name})`}
-                className="relative text-white/90 hover:text-limepill transition-colors p-1"
-              >
-                <User className="w-[17px] h-[17px] stroke-[1.7]" />
-                <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-limepill" />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => openAuthModal('login')}
-                aria-label="Sign in"
-                className="relative text-white/90 hover:text-limepill transition-colors p-1"
-              >
-                <User className="w-[17px] h-[17px] stroke-[1.7]" />
-              </button>
-            )}
+            {/* Track Order shortcut (guest-friendly, no customer login required) */}
+            <Link
+              href="/track"
+              aria-label="Track order"
+              title="Track Order"
+              className="relative text-white/90 hover:text-limepill transition-colors p-1"
+            >
+              <Package className="w-[17px] h-[17px] stroke-[1.7]" />
+            </Link>
 
             {/* Cart Button with lime badge */}
             <button
@@ -508,28 +497,14 @@ export default function Navbar({ brandName = 'icon', announcementText = '' }) {
             {/* Clean Standard Footer Actions */}
             <div className="p-5 pb-safe border-t border-[#eaede8] bg-surface-soft space-y-3 shrink-0">
               <div className="grid grid-cols-2 gap-2.5">
-                {isAuthenticated ? (
-                  <Link
-                    href="/account"
-                    onClick={() => setMobileOpen(false)}
-                    className="h-10 rounded-full border border-[#d6ddd4] bg-white text-[13px] font-medium text-[#111311] flex items-center justify-center gap-2"
-                  >
-                    <User className="w-3.5 h-3.5" />
-                    <span>Account</span>
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      openAuthModal('login');
-                    }}
-                    className="h-10 rounded-full border border-[#d6ddd4] bg-white text-[13px] font-medium text-[#111311] flex items-center justify-center gap-2"
-                  >
-                    <User className="w-3.5 h-3.5" />
-                    <span>Sign in</span>
-                  </button>
-                )}
+                <Link
+                  href="/track"
+                  onClick={() => setMobileOpen(false)}
+                  className="h-10 rounded-full border border-[#d6ddd4] bg-white text-[13px] font-medium text-[#111311] flex items-center justify-center gap-2"
+                >
+                  <Package className="w-3.5 h-3.5" />
+                  <span>Track Order</span>
+                </Link>
                 <button
                   type="button"
                   onClick={() => {

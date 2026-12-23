@@ -98,24 +98,6 @@ export function CartProvider({ children }) {
     options = {},
     redirectToCheckout = false
   ) => {
-    // Force login before adding to cart or buying (Amazon / Flipkart behavior)
-    if (!isAuthenticated) {
-      pendingActionRef.current = {
-        productId,
-        quantity,
-        openDrawer,
-        options,
-        redirectToCheckout,
-      };
-      showToast(
-        redirectToCheckout
-          ? 'Sign in to buy this case'
-          : 'Sign in to add items to your bag'
-      );
-      openAuthModal('auto');
-      return false;
-    }
-
     setIsMutating(true);
     try {
       const res = await addCartItem(productId, quantity, options);

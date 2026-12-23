@@ -154,21 +154,6 @@ export default function Footer({ config }) {
                 </Link>
               </li>
               <li>
-                {isAuthenticated ? (
-                  <Link href="/account" className="hover:text-limepill transition-colors">
-                    Account
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => openAuthModal('login')}
-                    className="hover:text-limepill transition-colors text-left"
-                  >
-                    Account
-                  </button>
-                )}
-              </li>
-              <li>
                 <Link href="/cart" className="hover:text-limepill transition-colors">
                   Shopping Bag
                 </Link>
