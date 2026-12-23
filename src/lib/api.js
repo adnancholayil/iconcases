@@ -191,6 +191,11 @@ export const trackOrder = (orderNumber, phone = '') => {
   return apiRequest(`/orders/track/${encodeURIComponent(orderNumber)}${qs}`);
 };
 
+export const trackOrdersByPhone = (phone) => {
+  const digits = String(phone || '').replace(/\D/g, '');
+  return apiRequest(`/orders/track-by-phone?phone=${encodeURIComponent(digits)}`);
+};
+
 export const fetchMyOrders = () => apiRequest('/orders/mine');
 
 // Newsletter endpoint
