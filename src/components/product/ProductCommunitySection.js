@@ -161,6 +161,7 @@ export default function ProductCommunitySection({
   const galleryRef = useRef(null);
 
   const [activeMedia, setActiveMedia] = useState(null);
+  const [failedStreams, setFailedStreams] = useState({});
 
   const handleReviewFiles = async (fileList) => {
     const files = Array.from(fileList || []);
@@ -295,10 +296,17 @@ export default function ProductCommunitySection({
     }
   };
 
+  const activeVideoSource =
+    activeMedia && activeMedia.type === 'video'
+      ? failedStreams[activeMedia._id]
+        ? activeMedia.url
+        : activeMedia.streamUrl || activeMedia.url
+      : '';
+
   const activeVideoInfo =
     activeMedia && activeMedia.type === 'video'
       ? {
-          ...parseVideoEmbed(activeMedia.streamUrl || activeMedia.url, {
+          ...parseVideoEmbed(activeVideoSource, {
             autoplay: true,
             muted: false,
             loop: true,
@@ -308,7 +316,7 @@ export default function ProductCommunitySection({
               activeMedia.url || ''
             ) ||
             Boolean(
-              parseVideoEmbed(activeMedia.streamUrl || activeMedia.url).isPortrait
+              parseVideoEmbed(activeVideoSource).isPortrait
             ),
         }
       : null;
@@ -338,7 +346,10 @@ export default function ProductCommunitySection({
             <div className="flex gap-3 sm:gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory pr-4 sm:pr-6 lg:pr-9 pb-1">
               {socialMedia.map((item) => {
                 const isVideo = item.type === 'video';
-                const playSource = item.streamUrl || item.url;
+                const streamFailed = Boolean(failedStreams[item._id]);
+                const playSource = streamFailed
+                  ? item.url
+                  : item.streamUrl || item.url;
                 const previewInfo = isVideo
                   ? parseVideoEmbed(playSource, { autoplay: true, muted: true, loop: true })
                   : null;
@@ -366,6 +377,11 @@ export default function ProductCommunitySection({
                         playsInline
                         preload="auto"
                         poster={item.thumbnail || undefined}
+                        onError={() => {
+                          if (item.streamUrl && item.url && item.streamUrl !== item.url) {
+                            setFailedStreams((prev) => ({ ...prev, [item._id]: true }));
+                          }
+                        }}
                         ref={(el) => {
                           if (!el) return;
                           el.muted = true;
@@ -1124,6 +1140,19 @@ export default function ProductCommunitySection({
                     autoPlay
                     loop
                     playsInline
+                    onError={() => {
+                      if (
+                        activeMedia?._id &&
+                        activeMedia.streamUrl &&
+                        activeMedia.url &&
+                        activeMedia.streamUrl !== activeMedia.url
+                      ) {
+                        setFailedStreams((prev) => ({
+                          ...prev,
+                          [activeMedia._id]: true,
+                        }));
+                      }
+                    }}
                     ref={(el) => {
                       if (!el) return;
                       el.muted = false;
