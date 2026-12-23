@@ -1,20 +1,59 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 const STORAGE_KEY = 'cvr_popup_seen';
+const AUTO_ADVANCE_MS = 4800;
 
-export default function PromoPopupModal({ initialPopup = null, previewData = null, onClosePreview }) {
+function extractSlides(data, isPreview) {
+  if (!data) return [];
+  const raw = Array.isArray(data.slides) ? data.slides : [];
+  if (raw.length > 0) {
+    const sorted = [...raw].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    const filtered = isPreview ? sorted : sorted.filter((s) => s && s.isActive !== false);
+    if (filtered.length > 0) return filtered;
+  }
+  return [
+    {
+      id: 'legacy-1',
+      eyebrow: data.eyebrow || 'NEW SEASON',
+      title: data.title || 'Atelier Series — Everyday Carry',
+      subtitle:
+        data.subtitle ||
+        'Hand-finished Italian leather and N52 MagSafe protection engineered for flagship devices.',
+      image: data.image || '/uploads/f8f97e0a.webp',
+      ctaLabel: data.ctaLabel || 'Explore Cases',
+      ctaHref: data.ctaHref || '/shop',
+      isActive: true,
+    },
+  ];
+}
+
+export default function PromoPopupModal({
+  initialPopup = null,
+  previewData = null,
+  initialSlideIndex = 0,
+  onClosePreview,
+}) {
   const isPreview = Boolean(previewData);
   const [popup, setPopup] = useState(previewData || initialPopup);
   const [open, setOpen] = useState(isPreview);
+  const [activeIndex, setActiveIndex] = useState(initialSlideIndex || 0);
+  const [paused, setPaused] = useState(false);
+  const touchStartX = useRef(null);
+
+  const slides = useMemo(() => extractSlides(popup, isPreview), [popup, isPreview]);
+  const totalSlides = slides.length;
+  const safeIndex = totalSlides > 0 ? activeIndex % totalSlides : 0;
+  const activeSlide = slides[safeIndex] || null;
 
   useEffect(() => {
     if (isPreview) {
       setPopup(previewData);
+      setActiveIndex(initialSlideIndex || 0);
       setOpen(true);
       return;
     }
@@ -36,12 +75,13 @@ export default function PromoPopupModal({ initialPopup = null, previewData = nul
         // Keep initial SSR config if fetch fails
       }
 
-      if (!active || !data || !data.enabled) {
+      const activeSlides = extractSlides(data, false);
+      if (!active || !data || !data.enabled || activeSlides.length === 0) {
         setOpen(false);
         return;
       }
 
-      const versionKey = `${data.updatedStamp || ''}:${data.title || ''}`;
+      const versionKey = `${data.updatedStamp || ''}:${activeSlides.map((s) => s.title).join('|')}`;
       if (data.frequency !== 'always') {
         try {
           if (window.sessionStorage.getItem(STORAGE_KEY) === versionKey) {
@@ -53,6 +93,7 @@ export default function PromoPopupModal({ initialPopup = null, previewData = nul
       }
 
       setPopup(data);
+      setActiveIndex(0);
       const delayMs = Math.max(0, Math.min(30, Number(data.delaySeconds ?? 2))) * 1000;
       timerId = window.setTimeout(() => {
         if (active) setOpen(true);
@@ -65,7 +106,7 @@ export default function PromoPopupModal({ initialPopup = null, previewData = nul
       active = false;
       if (timerId) window.clearTimeout(timerId);
     };
-  }, [initialPopup, isPreview, previewData]);
+  }, [initialPopup, initialSlideIndex, isPreview, previewData]);
 
   const handleClose = useCallback(() => {
     if (isPreview) {
@@ -74,7 +115,8 @@ export default function PromoPopupModal({ initialPopup = null, previewData = nul
     }
     if (popup && popup.frequency !== 'always') {
       try {
-        const versionKey = `${popup.updatedStamp || ''}:${popup.title || ''}`;
+        const activeSlides = extractSlides(popup, false);
+        const versionKey = `${popup.updatedStamp || ''}:${activeSlides.map((s) => s.title).join('|')}`;
         window.sessionStorage.setItem(STORAGE_KEY, versionKey);
       } catch {
         // Ignore storage errors
@@ -83,33 +125,88 @@ export default function PromoPopupModal({ initialPopup = null, previewData = nul
     setOpen(false);
   }, [isPreview, onClosePreview, popup]);
 
+  const goPrev = useCallback(() => {
+    if (totalSlides <= 1) return;
+    setActiveIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
+  }, [totalSlides]);
+
+  const goNext = useCallback(() => {
+    if (totalSlides <= 1) return;
+    setActiveIndex((prev) => (prev + 1) % totalSlides);
+  }, [totalSlides]);
+
+  // Auto-advance slides when open and not hovered
+  useEffect(() => {
+    if (!open || totalSlides <= 1 || paused) return;
+    const id = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % totalSlides);
+    }, AUTO_ADVANCE_MS);
+    return () => window.clearInterval(id);
+  }, [open, totalSlides, paused]);
+
+  // Preload all slide images once modal opens for crisp zero-flicker switching
+  useEffect(() => {
+    if (!open || totalSlides <= 1) return;
+    slides.forEach((s) => {
+      if (s?.image) {
+        const img = new window.Image();
+        img.src = s.image;
+      }
+    });
+  }, [open, slides, totalSlides]);
+
+  // Keyboard navigation (Escape, Left, Right)
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
       if (e.key === 'Escape') handleClose();
+      if (e.key === 'ArrowLeft') goPrev();
+      if (e.key === 'ArrowRight') goNext();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, handleClose]);
+  }, [open, handleClose, goPrev, goNext]);
 
-  if (!open || !popup) return null;
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches?.[0]?.clientX ?? null;
+    setPaused(true);
+  };
 
-  const isExternal = /^https?:\/\//i.test(popup.ctaHref || '');
-  const href = popup.ctaHref || '/shop';
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current !== null && totalSlides > 1) {
+      const endX = e.changedTouches?.[0]?.clientX ?? touchStartX.current;
+      const diff = endX - touchStartX.current;
+      if (diff > 45) goPrev();
+      else if (diff < -45) goNext();
+    }
+    touchStartX.current = null;
+    setPaused(false);
+  };
+
+  if (!open || !activeSlide) return null;
+
+  const isExternal = /^https?:\/\//i.test(activeSlide.ctaHref || '');
+  const href = activeSlide.ctaHref || '/shop';
 
   return (
     <div
       className="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label={popup.title || 'Featured announcement'}
+      aria-label={activeSlide.title || 'Featured announcements'}
     >
       <div
-        className="absolute inset-0 bg-[#08150e]/70 backdrop-blur-[3px] animate-fade-in"
+        className="absolute inset-0 bg-[#08150e]/70 backdrop-blur-[3px]"
         onClick={handleClose}
       />
 
-      <div className="relative w-full max-w-[360px] sm:max-w-[760px] rounded-[24px] overflow-hidden bg-forest text-white shadow-2xl grid grid-cols-1 sm:grid-cols-12 animate-modal-in">
+      <div
+        className="relative w-full max-w-[360px] sm:max-w-[780px] rounded-[24px] overflow-hidden bg-forest text-white shadow-2xl grid grid-cols-1 sm:grid-cols-12 animate-modal-in"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         {/* Close button */}
         <button
           type="button"
@@ -121,66 +218,123 @@ export default function PromoPopupModal({ initialPopup = null, previewData = nul
         </button>
 
         {/* Image Panel */}
-        <div className="sm:col-span-6 relative bg-[#0c2118] aspect-[16/10] sm:aspect-auto sm:min-h-[420px] overflow-hidden">
+        <div className="sm:col-span-6 relative bg-[#0c2118] aspect-[16/10] sm:aspect-auto sm:min-h-[430px] overflow-hidden">
           <img
-            src={popup.image || '/images/real/atelier-sage-3.webp'}
-            alt={popup.title || 'Featured campaign'}
-            className="w-full h-full object-cover object-center"
+            key={activeSlide.id || safeIndex}
+            src={activeSlide.image || '/uploads/f8f97e0a.webp'}
+            alt={activeSlide.title || 'Featured campaign'}
+            className="w-full h-full object-cover object-center transition-opacity duration-500"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-forest/40 via-transparent to-transparent sm:hidden" />
+          <div className="absolute inset-0 bg-gradient-to-t from-forest/55 via-transparent to-transparent sm:from-black/25" />
+
+          {/* Slide counter pill on image */}
+          {totalSlides > 1 && (
+            <span className="absolute top-3.5 left-3.5 z-10 px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm text-[10.5px] font-semibold tracking-[0.12em] text-white/95 tabular-nums">
+              {String(safeIndex + 1).padStart(2, '0')} / {String(totalSlides).padStart(2, '0')}
+            </span>
+          )}
+
+          {/* Left / Right arrows over image on mobile & desktop */}
+          {totalSlides > 1 && (
+            <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10 flex items-center justify-between pointer-events-none sm:bottom-4 sm:left-4 sm:right-4">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous ad"
+                className="pointer-events-auto w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-sm text-white flex items-center justify-center transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next ad"
+                className="pointer-events-auto w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/45 hover:bg-black/70 backdrop-blur-sm text-white flex items-center justify-center transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Editorial Content Panel */}
-        <div className="sm:col-span-6 p-6 sm:p-10 flex flex-col justify-center">
-          {popup.eyebrow && (
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-limepill mb-3">
-              {popup.eyebrow}
-            </p>
-          )}
-
-          <h2 className="font-serif text-[32px] sm:text-[42px] leading-[1.03] tracking-[-0.015em] text-white">
-            {popup.title}
-          </h2>
-
-          {popup.subtitle && (
-            <p className="mt-3.5 text-[13px] sm:text-[14px] leading-relaxed text-white/78">
-              {popup.subtitle}
-            </p>
-          )}
-
-          <div className="mt-6 sm:mt-8 flex flex-col gap-2.5">
-            {popup.ctaLabel && (
-              isExternal ? (
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={handleClose}
-                  className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-limepill hover:bg-limepill-hover text-[#111311] text-[13px] font-semibold transition-colors"
-                >
-                  {popup.ctaLabel}
-                  <ArrowRight className="w-4 h-4 stroke-[2.2]" />
-                </a>
-              ) : (
-                <Link
-                  href={href}
-                  onClick={handleClose}
-                  className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-limepill hover:bg-limepill-hover text-[#111311] text-[13px] font-semibold transition-colors"
-                >
-                  {popup.ctaLabel}
-                  <ArrowRight className="w-4 h-4 stroke-[2.2]" />
-                </Link>
-              )
+        <div className="sm:col-span-6 p-6 sm:p-10 flex flex-col justify-between min-h-[260px] sm:min-h-[430px]">
+          <div className="my-auto">
+            {activeSlide.eyebrow && (
+              <p className="text-[10.5px] font-semibold uppercase tracking-[0.22em] text-limepill mb-2.5">
+                {activeSlide.eyebrow}
+              </p>
             )}
 
-            <button
-              type="button"
-              onClick={handleClose}
-              className="h-9 text-[12px] text-white/60 hover:text-white transition-colors"
-            >
-              No thanks, continue browsing
-            </button>
+            <h2 className="font-serif text-[30px] sm:text-[40px] leading-[1.04] tracking-[-0.015em] text-white">
+              {activeSlide.title}
+            </h2>
+
+            {activeSlide.subtitle && (
+              <p className="mt-3 text-[13px] sm:text-[14px] leading-relaxed text-white/78">
+                {activeSlide.subtitle}
+              </p>
+            )}
+
+            <div className="mt-6 flex flex-col gap-2">
+              {activeSlide.ctaLabel && (
+                isExternal ? (
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={handleClose}
+                    className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-limepill hover:bg-limepill-hover text-[#111311] text-[13px] font-semibold transition-colors"
+                  >
+                    {activeSlide.ctaLabel}
+                    <ArrowRight className="w-4 h-4 stroke-[2.2]" />
+                  </a>
+                ) : (
+                  <Link
+                    href={href}
+                    onClick={handleClose}
+                    className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-full bg-limepill hover:bg-limepill-hover text-[#111311] text-[13px] font-semibold transition-colors"
+                  >
+                    {activeSlide.ctaLabel}
+                    <ArrowRight className="w-4 h-4 stroke-[2.2]" />
+                  </Link>
+                )
+              )}
+
+              <button
+                type="button"
+                onClick={handleClose}
+                className="h-9 text-[12px] text-white/60 hover:text-white transition-colors"
+              >
+                No thanks, continue browsing
+              </button>
+            </div>
           </div>
+
+          {/* Clean Slide Progress Dots */}
+          {totalSlides > 1 && (
+            <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-1.5">
+                {slides.map((s, idx) => {
+                  const active = idx === safeIndex;
+                  return (
+                    <button
+                      key={s.id || idx}
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      aria-label={`View ad ${idx + 1}: ${s.title}`}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        active ? 'w-7 bg-limepill' : 'w-2 bg-white/30 hover:bg-white/55'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+              <span className="text-[10.5px] uppercase tracking-[0.14em] text-white/45 truncate">
+                {slides.map((s, i) => (i === safeIndex ? s.eyebrow || `Ad ${i + 1}` : '')).join('')}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>

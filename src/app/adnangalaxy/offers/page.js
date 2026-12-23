@@ -1,7 +1,18 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { Plus, Trash2, X, Megaphone, Sparkles, Upload, Loader2, Eye } from 'lucide-react';
+import {
+  Plus,
+  Trash2,
+  X,
+  Megaphone,
+  Sparkles,
+  Upload,
+  Loader2,
+  Eye,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
 import CustomSelect from '@/components/ui/CustomSelect';
 import PromoPopupModal from '@/components/ui/PromoPopupModal';
@@ -17,17 +28,58 @@ const EMPTY_OFFER = {
   isActive: true,
 };
 
+const DEFAULT_SLIDES = [
+  {
+    id: 'popup-cases',
+    eyebrow: 'FLAGSHIP CASES',
+    title: 'Atelier Series — Everyday Carry',
+    subtitle:
+      'Hand-finished Italian leather and N52 MagSafe protection engineered for flagship devices.',
+    image: '/uploads/f8f97e0a.webp',
+    ctaLabel: 'Explore Cases',
+    ctaHref: '/shop',
+    isActive: true,
+    order: 1,
+  },
+  {
+    id: 'popup-accessories',
+    eyebrow: 'SMART ACCESSORIES',
+    title: 'Watches, Rings & Studio Audio',
+    subtitle:
+      'Icon Chrono S1, titanium smart rings, ANC earbuds, and slim MagSafe power built for daily carry.',
+    image: '/uploads/38734de8.webp',
+    ctaLabel: 'Shop Accessories',
+    ctaHref: '/accessories',
+    isActive: true,
+    order: 2,
+  },
+  {
+    id: 'popup-armor',
+    eyebrow: 'SIGNATURE SERIES',
+    title: '600D Aramid & Everyday Armor',
+    subtitle:
+      '0.95 mm aerospace weave paired with precision camera protection and clean magnetic lock.',
+    image: '/uploads/113d0fd8.webp',
+    ctaLabel: 'View Armor Series',
+    ctaHref: '/collections/armor',
+    isActive: true,
+    order: 3,
+  },
+];
+
+const QUICK_LINKS = [
+  { label: 'All Cases', href: '/shop' },
+  { label: 'Accessories', href: '/accessories' },
+  { label: 'Armor', href: '/collections/armor' },
+  { label: 'Leather', href: '/collections/leather' },
+  { label: 'MagSafe', href: '/collections/magsafe' },
+];
+
 const EMPTY_POPUP = {
-  enabled: false,
-  eyebrow: 'NEW SEASON',
-  title: 'Atelier Series — Everyday Carry',
-  subtitle:
-    'Hand-finished Italian leather and 600D aramid protection engineered for flagship devices.',
-  image: '/images/real/atelier-sage-3.webp',
-  ctaLabel: 'Explore Cases',
-  ctaHref: '/shop',
+  enabled: true,
   delaySeconds: 2,
   frequency: 'session',
+  slides: DEFAULT_SLIDES,
 };
 
 export default function AdminOffersPage() {
@@ -37,14 +89,19 @@ export default function AdminOffersPage() {
     announcementText: '',
   });
   const [popup, setPopup] = useState(EMPTY_POPUP);
+  const [selectedSlideIdx, setSelectedSlideIdx] = useState(0);
   const [savingPopup, setSavingPopup] = useState(false);
   const [uploadingPopupImg, setUploadingPopupImg] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const popupImgRef = useRef(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_OFFER);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState({ type: 'ok', text: '' });
   const [savingBanner, setSavingBanner] = useState(false);
+
+  const flash = (text, type = 'ok') => {
+    setNotice({ type, text });
+  };
 
   const loadAll = async () => {
     const [oRes, sRes] = await Promise.all([
@@ -57,10 +114,19 @@ export default function AdminOffersPage() {
       announcementText: sRes.data?.announcementText || '',
     });
     if (sRes.data?.promoPopup) {
+      const incoming = sRes.data.promoPopup;
+      const slides =
+        Array.isArray(incoming.slides) && incoming.slides.length > 0
+          ? incoming.slides
+          : DEFAULT_SLIDES;
       setPopup({
-        ...EMPTY_POPUP,
-        ...sRes.data.promoPopup,
+        enabled: Boolean(incoming.enabled),
+        delaySeconds:
+          typeof incoming.delaySeconds === 'number' ? incoming.delaySeconds : 2,
+        frequency: incoming.frequency === 'always' ? 'always' : 'session',
+        slides,
       });
+      setSelectedSlideIdx((prev) => Math.min(prev, slides.length - 1));
     }
   };
 
@@ -68,12 +134,73 @@ export default function AdminOffersPage() {
     loadAll();
   }, []);
 
+  const slides = popup.slides || DEFAULT_SLIDES;
+  const safeIdx = Math.min(selectedSlideIdx, Math.max(0, slides.length - 1));
+  const currentSlide = slides[safeIdx] || slides[0];
+  const activeCount = slides.filter((s) => s.isActive !== false).length;
+
+  const updateCurrentSlide = (patch) => {
+    setPopup((prev) => {
+      const list = [...(prev.slides || [])];
+      if (!list[safeIdx]) return prev;
+      list[safeIdx] = { ...list[safeIdx], ...patch };
+      return { ...prev, slides: list };
+    });
+  };
+
+  const handleAddSlide = () => {
+    if (slides.length >= 5) {
+      flash('Maximum 5 ad slides allowed in the popup.', 'err');
+      return;
+    }
+    const newSlide = {
+      id: `popup-${Date.now()}`,
+      eyebrow: 'NEW FEATURE',
+      title: 'Featured Drop',
+      subtitle: 'Highlight a new case line, accessory, or limited release.',
+      image: '/uploads/f8f97e0a.webp',
+      ctaLabel: 'Explore Now',
+      ctaHref: '/shop',
+      isActive: true,
+      order: slides.length + 1,
+    };
+    const next = [...slides, newSlide];
+    setPopup((prev) => ({ ...prev, slides: next }));
+    setSelectedSlideIdx(next.length - 1);
+  };
+
+  const handleRemoveSlide = (idx) => {
+    if (slides.length <= 1) {
+      flash('Keep at least 1 ad slide (or turn the popup OFF).', 'err');
+      return;
+    }
+    const next = slides
+      .filter((_, i) => i !== idx)
+      .map((s, i) => ({ ...s, order: i + 1 }));
+    setPopup((prev) => ({ ...prev, slides: next }));
+    setSelectedSlideIdx(Math.max(0, idx - 1));
+  };
+
+  const handleMoveSlide = (idx, dir) => {
+    const target = idx + dir;
+    if (target < 0 || target >= slides.length) return;
+    const next = [...slides];
+    const tmp = next[idx];
+    next[idx] = next[target];
+    next[target] = tmp;
+    const reordered = next.map((s, i) => ({ ...s, order: i + 1 }));
+    setPopup((prev) => ({ ...prev, slides: reordered }));
+    setSelectedSlideIdx(target);
+  };
+
   const handleSaveBanner = async (e) => {
     e.preventDefault();
     setSavingBanner(true);
     try {
       await adminFetch('/settings', { method: 'PATCH', body: settings });
-      setNotice('Storefront announcement banner updated live.');
+      flash('Storefront announcement banner updated live.');
+    } catch (err) {
+      flash(err.message || 'Could not update banner.', 'err');
     } finally {
       setSavingBanner(false);
     }
@@ -89,14 +216,14 @@ export default function AdminOffersPage() {
         method: 'PATCH',
         body: { promoPopup: next },
       });
-      setNotice(
+      flash(
         nextEnabled
-          ? `Welcome Ad Popup turned ON — opens after ${next.delaySeconds}s on storefront.`
+          ? `Welcome Ad Popup turned ON (${activeCount} active ${activeCount === 1 ? 'ad' : 'ads'}) — opens after ${next.delaySeconds}s.`
           : 'Welcome Ad Popup turned OFF.'
       );
     } catch (err) {
       setPopup(popup);
-      setNotice(err.message || 'Could not update popup state.');
+      flash(err.message || 'Could not update popup state.', 'err');
     } finally {
       setSavingPopup(false);
     }
@@ -109,10 +236,10 @@ export default function AdminOffersPage() {
     setUploadingPopupImg(true);
     try {
       const url = await uploadAdminImage(file);
-      setPopup((p) => ({ ...p, image: url }));
-      setNotice('Popup image uploaded. Click "Save Ad Popup" to publish.');
+      updateCurrentSlide({ image: url });
+      flash(`Ad ${safeIdx + 1} image uploaded. Click "Save All Ads" to publish.`);
     } catch (err) {
-      setNotice(err.message || 'Image upload failed.');
+      flash(err.message || 'Image upload failed.', 'err');
     } finally {
       setUploadingPopupImg(false);
     }
@@ -127,15 +254,26 @@ export default function AdminOffersPage() {
         body: { promoPopup: popup },
       });
       if (res.data?.promoPopup) {
-        setPopup({ ...EMPTY_POPUP, ...res.data.promoPopup });
+        const incoming = res.data.promoPopup;
+        setPopup({
+          enabled: Boolean(incoming.enabled),
+          delaySeconds:
+            typeof incoming.delaySeconds === 'number' ? incoming.delaySeconds : 2,
+          frequency: incoming.frequency === 'always' ? 'always' : 'session',
+          slides:
+            Array.isArray(incoming.slides) && incoming.slides.length > 0
+              ? incoming.slides
+              : popup.slides,
+        });
       }
-      setNotice(
+      const liveCount = slides.filter((s) => s.isActive !== false).length;
+      flash(
         popup.enabled
-          ? `Ad Popup saved and LIVE (opens after ${popup.delaySeconds}s).`
-          : 'Ad Popup saved (currently OFF).'
+          ? `Saved ${slides.length} popup ads (${liveCount} active) — live on storefront!`
+          : 'Popup ads saved (currently OFF).'
       );
     } catch (err) {
-      setNotice(err.message || 'Could not save ad popup.');
+      flash(err.message || 'Could not save ad popup.', 'err');
     } finally {
       setSavingPopup(false);
     }
@@ -147,10 +285,10 @@ export default function AdminOffersPage() {
       await adminFetch('/offers', { method: 'POST', body: form });
       setModalOpen(false);
       setForm(EMPTY_OFFER);
-      setNotice('Promo offer created and active in checkout.');
+      flash('Promo offer created and active in checkout.');
       await loadAll();
     } catch (err) {
-      setNotice(err.message);
+      flash(err.message || 'Could not create promo code.', 'err');
     }
   };
 
@@ -165,14 +303,14 @@ export default function AdminOffersPage() {
   const deleteOffer = async (offer) => {
     if (!window.confirm(`Delete promo code "${offer.code}"?`)) return;
     await adminFetch(`/offers/${offer._id}`, { method: 'DELETE' });
-    setNotice(`Deleted code ${offer.code}.`);
+    flash(`Deleted code ${offer.code}.`);
     await loadAll();
   };
 
   return (
     <AdminShell
       title="Offers & Promo Codes"
-      subtitle="Manage live MongoDB checkout promo codes and the top storefront offer banner"
+      subtitle="Manage live MongoDB checkout promo codes, welcome ad popup slides, and the top storefront banner"
       actions={
         <button
           type="button"
@@ -184,9 +322,16 @@ export default function AdminOffersPage() {
         </button>
       }
     >
-      {notice && (
-        <div className="mb-4 px-4 py-2.5 rounded-xl bg-[#e7f991]/60 text-[#123123] text-xs font-medium">
-          {notice}
+      {notice.text && (
+        <div
+          role={notice.type === 'err' ? 'alert' : 'status'}
+          className={`mb-4 px-4 py-2.5 rounded-xl text-xs font-medium ${
+            notice.type === 'err'
+              ? 'bg-[#b94a3e]/10 border border-[#b94a3e]/25 text-[#9c372d]'
+              : 'bg-[#e7f991]/60 text-[#123123]'
+          }`}
+        >
+          {notice.text}
         </div>
       )}
 
@@ -239,10 +384,10 @@ export default function AdminOffersPage() {
         </div>
       </form>
 
-      {/* Welcome Ad Popup Modal (opens 2s after opening website) */}
+      {/* Welcome Ad Popup Modal — Multi-Slide Carousel (Cases, Accessories & More) */}
       <form
         onSubmit={handleSavePopup}
-        className="bg-white rounded-2xl border border-[#e3e8e1] p-6 mb-6 space-y-5"
+        className="bg-white rounded-2xl border border-[#e3e8e1] p-5 sm:p-6 mb-6 space-y-5"
       >
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2.5">
@@ -251,10 +396,10 @@ export default function AdminOffersPage() {
             </div>
             <div>
               <h2 className="font-serif text-[22px] leading-none">
-                Welcome Ad Popup
+                Welcome Ad Popup ({activeCount}/{slides.length} Live)
               </h2>
               <p className="text-[11.5px] text-[#6d766c] mt-0.5">
-                Editorial promo modal that opens {popup.delaySeconds}s after opening the storefront
+                Auto-sliding promo modal featuring cases, accessories &amp; more — opens {popup.delaySeconds}s after site load
               </p>
             </div>
           </div>
@@ -291,108 +436,221 @@ export default function AdminOffersPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Image Preview + Upload */}
-          <div className="lg:col-span-4 space-y-2.5">
-            <div className="relative aspect-[4/3] rounded-xl overflow-hidden border border-[#e0e6dd] bg-[#f4f6f3]">
-              <img
-                src={popup.image || '/images/real/atelier-sage-3.webp'}
-                alt="Ad popup preview"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <input
-              ref={popupImgRef}
-              type="file"
-              accept="image/*"
-              onChange={handleUploadPopupImage}
-              className="hidden"
-            />
-            <div className="flex gap-2">
+        {/* Slide Tabs Bar */}
+        <div className="flex flex-wrap items-center gap-2 pb-4 border-b border-[#eef1ec]">
+          {slides.map((s, idx) => {
+            const isSelected = idx === safeIdx;
+            const live = s.isActive !== false;
+            return (
               <button
+                key={s.id || idx}
                 type="button"
-                disabled={uploadingPopupImg}
-                onClick={() => popupImgRef.current?.click()}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-lg border border-[#d6ddd4] hover:border-[#123123] text-[11.5px] font-medium text-[#123123] shrink-0"
+                onClick={() => setSelectedSlideIdx(idx)}
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-medium border transition-colors ${
+                  isSelected
+                    ? 'bg-[#123123] text-white border-[#123123]'
+                    : 'bg-[#f7f9f6] text-[#354035] border-[#dde3db] hover:border-[#123123]'
+                }`}
               >
-                {uploadingPopupImg ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Upload className="w-3.5 h-3.5" />
-                )}
-                Upload Image
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    live ? (isSelected ? 'bg-[#e7f991]' : 'bg-[#2a6f44]') : 'bg-[#a0a89f]'
+                  }`}
+                />
+                <span>
+                  Ad {idx + 1}
+                  {s.eyebrow ? ` · ${s.eyebrow.split(' ')[0]}` : ''}
+                </span>
               </button>
+            );
+          })}
+
+          {slides.length < 5 && (
+            <button
+              type="button"
+              onClick={handleAddSlide}
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-full border border-dashed border-[#b8c4b6] hover:border-[#123123] text-xs font-medium text-[#123123]"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Add Ad
+            </button>
+          )}
+        </div>
+
+        {/* Selected Slide Editor */}
+        {currentSlide && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            {/* Image Preview + Upload */}
+            <div className="lg:col-span-4 space-y-2.5">
+              <div className="relative aspect-[4/3] rounded-xl overflow-hidden border border-[#e0e6dd] bg-[#f4f6f3]">
+                <img
+                  src={currentSlide.image || '/uploads/f8f97e0a.webp'}
+                  alt={`Ad ${safeIdx + 1} preview`}
+                  className="w-full h-full object-cover"
+                />
+                <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/55 text-white text-[10px] font-semibold">
+                  Ad {safeIdx + 1} of {slides.length}
+                </span>
+              </div>
               <input
-                value={popup.image}
-                onChange={(e) => setPopup({ ...popup, image: e.target.value })}
-                placeholder="/images/..."
-                className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-[#d6ddd4] text-[11.5px] focus:outline-none focus:border-[#123123]"
+                ref={popupImgRef}
+                type="file"
+                accept="image/*"
+                onChange={handleUploadPopupImage}
+                className="hidden"
               />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={uploadingPopupImg}
+                  onClick={() => popupImgRef.current?.click()}
+                  className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-lg border border-[#d6ddd4] hover:border-[#123123] text-[11.5px] font-medium text-[#123123] shrink-0"
+                >
+                  {uploadingPopupImg ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="w-3.5 h-3.5" />
+                  )}
+                  Upload
+                </button>
+                <input
+                  value={currentSlide.image}
+                  onChange={(e) => updateCurrentSlide({ image: e.target.value })}
+                  placeholder="/uploads/..."
+                  className="flex-1 min-w-0 h-9 px-3 rounded-lg border border-[#d6ddd4] text-[11.5px] focus:outline-none focus:border-[#123123]"
+                />
+              </div>
+
+              {/* Per-slide Controls: Active, Reorder, Remove */}
+              <div className="flex items-center justify-between gap-2 pt-1">
+                <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#2c342c] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={currentSlide.isActive !== false}
+                    onChange={(e) => updateCurrentSlide({ isActive: e.target.checked })}
+                    className="accent-[#123123] w-3.5 h-3.5"
+                  />
+                  Show this ad
+                </label>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleMoveSlide(safeIdx, -1)}
+                    disabled={safeIdx === 0}
+                    title="Move earlier"
+                    className="w-7 h-7 rounded-lg border border-[#d6ddd4] flex items-center justify-center hover:border-[#123123] disabled:opacity-35"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleMoveSlide(safeIdx, 1)}
+                    disabled={safeIdx === slides.length - 1}
+                    title="Move later"
+                    className="w-7 h-7 rounded-lg border border-[#d6ddd4] flex items-center justify-center hover:border-[#123123] disabled:opacity-35"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                  {slides.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveSlide(safeIdx)}
+                      title="Delete this ad"
+                      className="w-7 h-7 rounded-lg border border-[#e7d4d2] text-[#b94a3e] hover:bg-[#b94a3e]/10 flex items-center justify-center"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Copy + Link Fields */}
+            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label className="block text-[11px] font-medium text-[#525b51] mb-1">
+                  Eyebrow Tag
+                </label>
+                <input
+                  value={currentSlide.eyebrow}
+                  onChange={(e) => updateCurrentSlide({ eyebrow: e.target.value })}
+                  placeholder="FLAGSHIP CASES"
+                  className="w-full h-10 px-3.5 rounded-xl border border-[#d6ddd4] text-xs focus:outline-none focus:border-[#123123]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-[#525b51] mb-1">
+                  Headline *
+                </label>
+                <input
+                  required
+                  value={currentSlide.title}
+                  onChange={(e) => updateCurrentSlide({ title: e.target.value })}
+                  placeholder="Atelier Series — Everyday Carry"
+                  className="w-full h-10 px-3.5 rounded-xl border border-[#d6ddd4] text-xs focus:outline-none focus:border-[#123123]"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-[11px] font-medium text-[#525b51] mb-1">
+                  Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={currentSlide.subtitle}
+                  onChange={(e) => updateCurrentSlide({ subtitle: e.target.value })}
+                  placeholder="Write your promotion, product highlight, or launch message..."
+                  className="w-full p-3.5 rounded-xl border border-[#d6ddd4] text-xs focus:outline-none focus:border-[#123123]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-[#525b51] mb-1">
+                  Button Text
+                </label>
+                <input
+                  value={currentSlide.ctaLabel}
+                  onChange={(e) => updateCurrentSlide({ ctaLabel: e.target.value })}
+                  placeholder="Explore Cases"
+                  className="w-full h-10 px-3.5 rounded-xl border border-[#d6ddd4] text-xs focus:outline-none focus:border-[#123123]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-[#525b51] mb-1">
+                  Button Link
+                </label>
+                <input
+                  value={currentSlide.ctaHref}
+                  onChange={(e) => updateCurrentSlide({ ctaHref: e.target.value })}
+                  placeholder="/shop or /accessories"
+                  className="w-full h-10 px-3.5 rounded-xl border border-[#d6ddd4] text-xs focus:outline-none focus:border-[#123123]"
+                />
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {QUICK_LINKS.map((ql) => (
+                    <button
+                      key={ql.href}
+                      type="button"
+                      onClick={() => updateCurrentSlide({ ctaHref: ql.href })}
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-medium border transition-colors ${
+                        currentSlide.ctaHref === ql.href
+                          ? 'bg-[#123123] text-white border-[#123123]'
+                          : 'bg-[#f5f7f4] text-[#4c554b] border-[#dfe5dd] hover:border-[#123123]'
+                      }`}
+                    >
+                      {ql.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
+        )}
 
-          {/* Copy + Timing Fields */}
-          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        {/* Global Timing & Save Row */}
+        <div className="pt-4 border-t border-[#eef1ec] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="grid grid-cols-2 gap-3 w-full sm:w-auto">
             <div>
               <label className="block text-[11px] font-medium text-[#525b51] mb-1">
-                Eyebrow Tag
-              </label>
-              <input
-                value={popup.eyebrow}
-                onChange={(e) => setPopup({ ...popup, eyebrow: e.target.value })}
-                placeholder="NEW SEASON"
-                className="w-full h-10 px-3.5 rounded-xl border border-[#d6ddd4] text-xs focus:outline-none focus:border-[#123123]"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-medium text-[#525b51] mb-1">
-                Headline *
-              </label>
-              <input
-                required
-                value={popup.title}
-                onChange={(e) => setPopup({ ...popup, title: e.target.value })}
-                placeholder="Atelier Series — Everyday Carry"
-                className="w-full h-10 px-3.5 rounded-xl border border-[#d6ddd4] text-xs focus:outline-none focus:border-[#123123]"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block text-[11px] font-medium text-[#525b51] mb-1">
-                Description
-              </label>
-              <textarea
-                rows={2}
-                value={popup.subtitle}
-                onChange={(e) => setPopup({ ...popup, subtitle: e.target.value })}
-                placeholder="Write your promotion, announcement, or launch message..."
-                className="w-full p-3.5 rounded-xl border border-[#d6ddd4] text-xs focus:outline-none focus:border-[#123123]"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-medium text-[#525b51] mb-1">
-                Button Text
-              </label>
-              <input
-                value={popup.ctaLabel}
-                onChange={(e) => setPopup({ ...popup, ctaLabel: e.target.value })}
-                placeholder="Explore Cases"
-                className="w-full h-10 px-3.5 rounded-xl border border-[#d6ddd4] text-xs focus:outline-none focus:border-[#123123]"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-medium text-[#525b51] mb-1">
-                Button Link
-              </label>
-              <input
-                value={popup.ctaHref}
-                onChange={(e) => setPopup({ ...popup, ctaHref: e.target.value })}
-                placeholder="/shop or /accessories"
-                className="w-full h-10 px-3.5 rounded-xl border border-[#d6ddd4] text-xs focus:outline-none focus:border-[#123123]"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-medium text-[#525b51] mb-1">
-                Open Delay (seconds)
+                Open Delay (sec)
               </label>
               <input
                 type="number"
@@ -402,12 +660,12 @@ export default function AdminOffersPage() {
                 onChange={(e) =>
                   setPopup({ ...popup, delaySeconds: Number(e.target.value) })
                 }
-                className="w-full h-10 px-3.5 rounded-xl border border-[#d6ddd4] text-xs focus:outline-none focus:border-[#123123]"
+                className="w-full sm:w-28 h-10 px-3.5 rounded-xl border border-[#d6ddd4] text-xs focus:outline-none focus:border-[#123123]"
               />
             </div>
             <div>
               <label className="block text-[11px] font-medium text-[#525b51] mb-1">
-                Display Frequency
+                Frequency
               </label>
               <CustomSelect
                 variant="field"
@@ -421,15 +679,13 @@ export default function AdminOffersPage() {
               />
             </div>
           </div>
-        </div>
 
-        <div className="flex justify-end pt-2 border-t border-[#eef1ec]">
           <button
             type="submit"
             disabled={savingPopup}
-            className="px-5 py-2.5 rounded-xl bg-[#123123] hover:bg-[#1b4733] text-white text-xs font-medium disabled:opacity-60"
+            className="w-full sm:w-auto px-6 h-10 rounded-xl bg-[#123123] hover:bg-[#1b4733] text-white text-xs font-medium disabled:opacity-60"
           >
-            {savingPopup ? 'Saving...' : 'Save Ad Popup'}
+            {savingPopup ? 'Saving...' : 'Save All Ads'}
           </button>
         </div>
       </form>
@@ -572,9 +828,11 @@ export default function AdminOffersPage() {
           </div>
         </div>
       )}
+
       {previewOpen && (
         <PromoPopupModal
           previewData={popup}
+          initialSlideIndex={safeIdx}
           onClosePreview={() => setPreviewOpen(false)}
         />
       )}
