@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo, useRef } from 'react';
 import {
+  AlertCircle,
   Truck,
   Settings2,
   X,
@@ -384,14 +385,24 @@ export default function AdminOrdersPage() {
       {/* Floating Toast */}
       {toast.message && (
         <div
-          className={`fixed bottom-5 right-5 z-[95] px-4 py-2.5 rounded-full text-xs font-medium shadow-lg inline-flex items-center gap-2 ${
-            toast.type === 'error'
-              ? 'bg-rose-600 text-white'
-              : 'bg-[#123123] text-[#e7f991]'
-          }`}
+          className="fixed inset-x-4 bottom-5 sm:left-auto sm:right-5 sm:inset-x-auto z-[110] flex justify-center sm:justify-end pointer-events-none"
+          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
-          <CheckCircle2 className="w-4 h-4" />
-          {toast.message}
+          <div
+            role={toast.type === 'error' ? 'alert' : 'status'}
+            className={`pointer-events-auto animate-fade-up w-fit max-w-full sm:max-w-sm px-4 py-2.5 rounded-2xl sm:rounded-full text-xs font-medium shadow-lg inline-flex items-center gap-2 ${
+              toast.type === 'error'
+                ? 'bg-[#b94a3e] text-white'
+                : 'bg-[#123123] text-[#e7f991]'
+            }`}
+          >
+            {toast.type === 'error' ? (
+              <AlertCircle className="w-4 h-4 shrink-0" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            )}
+            <span className="leading-snug break-words min-w-0">{toast.message}</span>
+          </div>
         </div>
       )}
 
