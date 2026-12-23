@@ -569,16 +569,21 @@ export default function AdminProductsPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-[#2f362f] mb-1">
-                      Cost (₹)
+                      Buy Price (₹)
                     </label>
                     <input
                       type="number"
                       min="0"
                       value={form.costPrice}
                       onChange={(e) => setForm({ ...form, costPrice: e.target.value })}
-                      placeholder="Profit calc"
+                      placeholder="Private"
                       className="w-full px-3 py-2 rounded-lg border border-[#d6ddd4] text-sm"
                     />
+                    <p className="text-[10px] text-[#6d766c] mt-1">
+                      {form.costPrice !== '' && Number(form.price) > 0
+                        ? `Profit: ₹${Math.round(Number(form.price) - Number(form.costPrice))}`
+                        : 'Admin only'}
+                    </p>
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-[#2f362f] mb-1">

@@ -49,6 +49,7 @@ const EMPTY_FORM = {
   category: 'Smart Watches',
   collectionSlug: 'accessories',
   price: '',
+  costPrice: '',
   compareAtPrice: '',
   badge: 'New',
   countInStock: 30,
@@ -119,6 +120,7 @@ export default function AdminAccessoriesPage() {
       category: item.category || 'Smart Watches',
       collectionSlug: item.collectionSlug || 'accessories',
       price: item.price ?? '',
+      costPrice: item.costPrice > 0 ? item.costPrice : '',
       compareAtPrice: item.compareAtPrice ?? '',
       badge: item.badge || '',
       countInStock: item.countInStock ?? 25,
@@ -206,6 +208,7 @@ export default function AdminAccessoriesPage() {
         productType: 'accessory',
         collectionSlug: 'accessories',
         price: Number(form.price),
+        costPrice: form.costPrice === '' ? 0 : Math.max(0, Number(form.costPrice) || 0),
         compareAtPrice: form.compareAtPrice === '' ? null : Number(form.compareAtPrice),
         badge: form.badge || null,
         image: form.gallery[0] || form.variants[0]?.gallery?.[0] || '/uploads/ad-accessories.webp',
@@ -492,7 +495,7 @@ export default function AdminAccessoriesPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-[#2f362f] mb-1">Price (₹) *</label>
                   <input
@@ -503,6 +506,22 @@ export default function AdminAccessoriesPage() {
                     onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
                     className="w-full h-10 px-3 rounded-xl border border-[#d6ddd4] text-sm"
                   />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[#2f362f] mb-1">Buy Price (₹)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={form.costPrice}
+                    onChange={(e) => setForm((f) => ({ ...f, costPrice: e.target.value }))}
+                    placeholder="Private"
+                    className="w-full h-10 px-3 rounded-xl border border-[#d6ddd4] text-sm"
+                  />
+                  <p className="text-[10px] text-[#6d766c] mt-1">
+                    {form.costPrice !== '' && Number(form.price) > 0
+                      ? `Profit: ₹${Math.round(Number(form.price) - Number(form.costPrice))}`
+                      : 'Admin only'}
+                  </p>
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-[#2f362f] mb-1">MRP (₹)</label>
