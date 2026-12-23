@@ -50,8 +50,8 @@ const NAV_DROPDOWNS = [
   {
     label: 'Features',
     items: [
-      { title: 'Atelier Sage Leather', href: '/products/atelier-sage-leather', desc: 'Flagship olive-sage leather' },
-      { title: 'Frosted Mint Clear', href: '/products/frosted-mint-clear', desc: 'Anti-yellow translucent shell' },
+      { title: 'Atelier Sage Leather', href: '/products/sage-leather', desc: 'Flagship olive-sage leather' },
+      { title: 'Frosted Mint Clear', href: '/products/frosted-mint', desc: 'Anti-yellow translucent shell' },
       { title: 'Obsidian 600D Aramid', href: '/products/obsidian-aramid', desc: '0.95 mm carbon twill' },
     ],
   },
