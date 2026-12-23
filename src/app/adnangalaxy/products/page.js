@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, X, Check } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import { TableSkeleton } from '@/components/admin/AdminSkeleton';
 import CustomSelect from '@/components/ui/CustomSelect';
 import MultiImageUploader from '@/components/admin/MultiImageUploader';
 import DeviceImagesField from '@/components/admin/DeviceImagesField';
@@ -31,6 +32,7 @@ const EMPTY_FORM = {
   category: 'MagSafe',
   collectionSlug: 'magsafe',
   price: 1899,
+  costPrice: '',
   compareAtPrice: '',
   badge: '',
   countInStock: 50,
@@ -109,6 +111,7 @@ export default function AdminProductsPage() {
       category: p.category || 'MagSafe',
       collectionSlug: p.collectionSlug || 'magsafe',
       price: p.price ?? 1899,
+      costPrice: p.costPrice > 0 ? p.costPrice : '',
       compareAtPrice: p.compareAtPrice ?? '',
       badge: p.badge || '',
       countInStock: p.countInStock ?? 0,
@@ -297,6 +300,7 @@ export default function AdminProductsPage() {
         variants: cleanVariants,
         deviceImages: cleanDeviceImages,
         badge: form.badge || null,
+        costPrice: form.costPrice === '' ? 0 : Math.max(0, Number(form.costPrice) || 0),
         compareAtPrice:
           form.compareAtPrice === '' ? null : Number(form.compareAtPrice),
       };
@@ -367,7 +371,7 @@ export default function AdminProductsPage() {
 
       <div className="bg-white rounded-2xl border border-[#e3e8e1] overflow-hidden">
         {loading ? (
-          <p className="p-8 text-sm text-[#6b736a]">Loading products...</p>
+          <TableSkeleton rows={5} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
@@ -549,7 +553,7 @@ export default function AdminProductsPage() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-[#2f362f] mb-1">
                       Price (₹) *
@@ -565,7 +569,20 @@ export default function AdminProductsPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-[#2f362f] mb-1">
-                      MRP / Compare (₹)
+                      Cost (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={form.costPrice}
+                      onChange={(e) => setForm({ ...form, costPrice: e.target.value })}
+                      placeholder="Profit calc"
+                      className="w-full px-3 py-2 rounded-lg border border-[#d6ddd4] text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#2f362f] mb-1">
+                      MRP (₹)
                     </label>
                     <input
                       type="number"

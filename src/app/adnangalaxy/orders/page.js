@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import { BoardSkeleton, TableSkeleton } from '@/components/admin/AdminSkeleton';
 import CustomSelect from '@/components/ui/CustomSelect';
 import { adminFetch } from '@/lib/adminApi';
 import { formatDate, formatPrice } from '@/lib/format';
@@ -716,7 +717,7 @@ export default function AdminOrdersPage() {
       )}
 
       {loading ? (
-        <p className="text-sm text-[#6b736a]">Loading orders...</p>
+        viewMode === 'board' ? <BoardSkeleton /> : <TableSkeleton rows={4} />
       ) : filteredOrders.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#e3e8e1] p-12 text-center text-sm text-[#6b736a]">
           {orders.length === 0 ? 'No customer orders yet.' : 'No orders match your search.'}

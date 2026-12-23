@@ -11,6 +11,7 @@ import {
   Watch,
 } from 'lucide-react';
 import AdminShell from '@/components/admin/AdminShell';
+import { TableSkeleton } from '@/components/admin/AdminSkeleton';
 import CustomSelect from '@/components/ui/CustomSelect';
 import MultiImageUploader from '@/components/admin/MultiImageUploader';
 import DeviceImagesField from '@/components/admin/DeviceImagesField';
@@ -362,7 +363,7 @@ export default function AdminAccessoriesPage() {
 
       {/* Items List */}
       {loading ? (
-        <p className="text-sm text-[#6b736a]">Loading accessories...</p>
+        <TableSkeleton rows={5} />
       ) : visibleItems.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#e3e8e1] p-12 text-center">
           <Watch className="w-8 h-8 text-[#7a8479] mx-auto mb-3 stroke-[1.5]" />

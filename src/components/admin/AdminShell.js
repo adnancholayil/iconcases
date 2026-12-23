@@ -21,6 +21,11 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { adminFetch, getAdminToken, setAdminToken } from '@/lib/adminApi';
+import { ShellSkeleton } from '@/components/admin/AdminSkeleton';
+
+// In-memory cache so switching admin sidebar pages is instant (0ms spinner)
+let cachedAuthToken = '';
+let cachedAdminUser = null;
 
 const NAV_ITEMS = [
   { href: '/adnangalaxy/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -38,8 +43,14 @@ const NAV_ITEMS = [
 export default function AdminShell({ title, subtitle, actions, children }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [admin, setAdmin] = useState(null);
-  const [checking, setChecking] = useState(true);
+  const [admin, setAdmin] = useState(() => {
+    const t = typeof window !== 'undefined' ? getAdminToken() : '';
+    return t && t === cachedAuthToken ? cachedAdminUser : null;
+  });
+  const [checking, setChecking] = useState(() => {
+    const t = typeof window !== 'undefined' ? getAdminToken() : '';
+    return !(t && t === cachedAuthToken && cachedAdminUser);
+  });
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
@@ -47,21 +58,36 @@ export default function AdminShell({ title, subtitle, actions, children }) {
     const verify = async () => {
       const token = getAdminToken();
       if (!token) {
+        cachedAuthToken = '';
+        cachedAdminUser = null;
         router.replace('/adnangalaxy');
+        return;
+      }
+      if (token === cachedAuthToken && cachedAdminUser) {
+        if (active) {
+          setAdmin(cachedAdminUser);
+          setChecking(false);
+        }
         return;
       }
       try {
         const res = await adminFetch('/auth/me');
         if (res.data?.role !== 'admin') {
+          cachedAuthToken = '';
+          cachedAdminUser = null;
           setAdminToken('');
           router.replace('/adnangalaxy');
           return;
         }
+        cachedAuthToken = token;
+        cachedAdminUser = res.data;
         if (active) {
           setAdmin(res.data);
           setChecking(false);
         }
       } catch {
+        cachedAuthToken = '';
+        cachedAdminUser = null;
         setAdminToken('');
         router.replace('/adnangalaxy');
       }
@@ -73,19 +99,14 @@ export default function AdminShell({ title, subtitle, actions, children }) {
   }, [router]);
 
   const handleLogout = () => {
+    cachedAuthToken = '';
+    cachedAdminUser = null;
     setAdminToken('');
     router.replace('/adnangalaxy');
   };
 
   if (checking) {
-    return (
-      <div className="min-h-screen bg-[#f4f6f3] flex items-center justify-center">
-        <div className="flex items-center gap-3 text-forest text-sm font-medium">
-          <span className="w-4 h-4 rounded-full border-2 border-forest border-t-transparent animate-spin" />
-          <span>Verifying secure session...</span>
-        </div>
-      </div>
-    );
+    return <ShellSkeleton />;
   }
 
   return (
