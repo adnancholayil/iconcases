@@ -218,9 +218,6 @@ export default function ProductDetailClient({
   }, []);
 
   useEffect(() => {
-    if (deviceOpen && deviceSearchRef.current) {
-      deviceSearchRef.current.focus();
-    }
     if (!deviceOpen) setDeviceSearch('');
   }, [deviceOpen]);
 
