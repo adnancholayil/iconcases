@@ -12,6 +12,7 @@ import {
   Image as ImageIcon,
   Palette,
   ShoppingBag,
+  Users,
   MessageSquareHeart,
   Mail,
   LogOut,
@@ -38,6 +39,7 @@ const NAV_ITEMS = [
   { href: '/adnangalaxy/banners', label: 'Header Images', icon: ImageIcon },
   { href: '/adnangalaxy/theme', label: 'Color Theme', icon: Palette },
   { href: '/adnangalaxy/orders', label: 'Orders', icon: ShoppingBag },
+  { href: '/adnangalaxy/customers', label: 'Customers', icon: Users },
   { href: '/adnangalaxy/reviews', label: 'Reviews & Media', icon: MessageSquareHeart },
   { href: '/adnangalaxy/subscribers', label: 'Subscribers', icon: Mail },
 ];

@@ -253,6 +253,12 @@ export const validateOfferCode = (code, subtotal) =>
     includeSession: false,
   });
 
+export const syncCustomerSession = (payload) =>
+  apiRequest('/storefront/customer-session', {
+    method: 'POST',
+    body: payload,
+  });
+
 // Product reviews & community media
 export const fetchProductReviews = (slug) =>
   apiRequest(`/products/${slug}/reviews`, { includeSession: false });

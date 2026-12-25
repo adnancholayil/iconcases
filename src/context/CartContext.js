@@ -14,9 +14,10 @@ import {
   clearRemoteCart,
   fetchCart,
   removeCartItemById,
+  syncCustomerSession,
   updateCartItemQty,
 } from '@/lib/api';
-import { getCustomerPhone, setCustomerPhone } from '@/lib/storage';
+import { getCustomerPhone, setCustomerPhone, getFavorites } from '@/lib/storage';
 import { useAuth } from './AuthContext';
 
 const emptyCart = {
@@ -137,7 +138,15 @@ export function CartProvider({ children }) {
     async (rawPhone) => {
       const saved = setCustomerPhone(rawPhone);
       if (!saved) return false;
+      const reason = phonePrompt?.reason || 'bag';
       setPhonePrompt(null);
+
+      // Record customer mobile in MongoDB for admin directory & reconnect (non-blocking)
+      syncCustomerSession({
+        phone: saved,
+        source: reason,
+        wishlistCount: getFavorites().length,
+      }).catch(() => {});
 
       const cb = pendingCallbackRef.current;
       pendingCallbackRef.current = null;
@@ -146,7 +155,7 @@ export function CartProvider({ children }) {
       }
       return true;
     },
-    []
+    [phonePrompt]
   );
 
   const cancelCustomerPhone = useCallback(() => {
